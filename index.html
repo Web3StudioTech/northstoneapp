@@ -1,0 +1,1364 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HartaOS</title><meta name="theme-color" content="#10302F"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>:root{
+  --ink:#10302F;--ink2:#17413F;--ink3:#1F5250;
+  --teal:#0F766E;--teal-l:#CDEBE6;
+  --sand:#F7F3EA;--sand2:#EFE8D8;--card:#FFFFFF;
+  --amber:#C9851A;--amber-l:#FBEACB;
+  --coral:#CC4B37;--coral-l:#F8DDD6;
+  --moss:#3F7D4E;--moss-l:#DDEBDD;
+  --slate:#5E6B6A;--line:#DDD5C2;
+  --f-d:'Bricolage Grotesque','Noto Sans SC',sans-serif;
+  --f-b:'Figtree','Noto Sans SC',sans-serif;
+  --f-m:'IBM Plex Mono',monospace;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--f-b);background:var(--sand);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px}
+h1,h2,h3,h4{font-family:var(--f-d);margin:0;font-weight:700;letter-spacing:-.01em}
+p{margin:0}a{color:inherit;text-decoration:none}
+button{font-family:var(--f-b);cursor:pointer}
+input,select,textarea{font-family:var(--f-b);font-size:14px}
+.mono{font-family:var(--f-m)}
+.muted{color:var(--slate)}.small{font-size:12px}.right{text-align:right}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.mt{margin-top:14px}.mb{margin-bottom:14px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:9px;font-weight:600;font-size:13px;white-space:nowrap;transition:.15s}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.pri:hover{background:var(--ink2);border-color:var(--ink2);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.warn{color:var(--coral);border-color:var(--coral-l)}
+.btn.warn:hover{background:var(--coral-l);color:var(--coral)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* badges */
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;letter-spacing:.02em;white-space:nowrap}
+.b-slate{background:#E6E9E8;color:var(--slate)}
+.b-teal{background:var(--teal-l);color:var(--teal)}
+.b-amber{background:var(--amber-l);color:var(--amber)}
+.b-coral{background:var(--coral-l);color:var(--coral)}
+.b-moss{background:var(--moss-l);color:var(--moss)}
+.b-ink{background:var(--ink);color:#fff}
+
+/* shell */
+.shell{display:flex;min-height:100vh}
+.sb{width:236px;background:var(--ink);color:#DCE8E6;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:20px 18px 14px}
+.brand .mk{width:34px;height:34px;border-radius:9px;background:var(--amber);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--f-d);font-weight:800;font-size:18px}
+.brand b{font-family:var(--f-d);font-size:19px;color:#fff;display:block;line-height:1}
+.brand span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8FB0AC}
+.rolebar{margin:0 14px 10px;padding:7px 10px;border-radius:8px;background:var(--ink2);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);font-weight:700}
+.nav{flex:1;overflow-y:auto;padding:6px 10px}
+.nv{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:#C3D6D3;font-weight:500;margin-bottom:2px;cursor:pointer}
+.nv i{font-style:normal;width:18px;text-align:center}
+.nv:hover{background:var(--ink2);color:#fff}
+.nv.on{background:var(--amber);color:var(--ink);font-weight:700}
+.nv .cnt{margin-left:auto;background:var(--coral);color:#fff;border-radius:99px;font-size:10px;padding:1px 7px;font-weight:700}
+.sbf{padding:12px;border-top:1px solid var(--ink3)}
+.uc{display:flex;gap:10px;align-items:center;padding:6px}
+.uc .av{width:32px;height:32px;border-radius:50%;background:var(--ink3);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:12px}
+.uc b{display:block;color:#fff;font-size:13px}.uc span{font-size:11px;color:#8FB0AC}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:14px 26px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{font-size:20px}
+.view{padding:24px 26px 70px}
+.burger{display:none}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:#fff;padding:6px 10px;font-weight:700;font-size:12px;color:var(--slate)}
+.lang button.on{background:var(--teal);color:#fff}
+.bell{position:relative}
+.bell .dot{position:absolute;top:-5px;right:-5px;background:var(--coral);color:#fff;border-radius:99px;font-size:10px;padding:0 5px;font-weight:700}
+
+/* grids & cards */
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h3{font-size:15px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;border-top:3px solid var(--teal)}
+.kpi.a{border-top-color:var(--amber)}.kpi.c{border-top-color:var(--coral)}.kpi.m{border-top-color:var(--moss)}
+.kpi .l{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--slate);font-weight:700}
+.kpi .v{font-family:var(--f-d);font-size:26px;font-weight:700;margin-top:4px}
+.kpi .s{font-size:12px;color:var(--slate);margin-top:2px}
+.sec{display:flex;align-items:center;gap:10px;margin:24px 0 12px}
+.sec:first-child{margin-top:0}.sec h2{font-size:17px}
+.alert{border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.alert.warn{background:var(--amber-l);color:#7a5210}.alert.bad{background:var(--coral-l);color:#8a2f20}.alert.ok{background:var(--moss-l);color:#2f5f3b}.alert.info{background:var(--teal-l);color:var(--ink2)}
+
+/* tables */
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--slate);padding:10px 12px;background:var(--sand2);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:#FBF9F3}
+.empty{text-align:center;color:var(--slate);padding:26px}
+td .t{font-weight:600}td .s{font-size:12px;color:var(--slate)}
+
+/* toolbar & forms */
+.tb{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tb input,.tb select{padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--slate);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+.fld input:focus,.fld select:focus,.fld textarea:focus,.tb input:focus,.tb select:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.hint{font-size:12px;color:var(--slate);margin-top:3px}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px}.chk input{width:auto}
+.fs{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);margin:16px 0 8px;padding-top:12px;border-top:1px dashed var(--line)}
+
+/* modal */
+.mo{position:fixed;inset:0;background:rgba(16,48,47,.55);display:flex;justify-content:center;align-items:flex-start;padding:36px 14px;overflow-y:auto;z-index:100}
+.md{background:#fff;border-radius:16px;width:100%;max-width:560px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.md.wide{max-width:820px}
+.mh{display:flex;align-items:center;margin-bottom:14px}.mh h3{font-size:18px;flex:1}
+.mf{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;font-weight:600;z-index:300;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+
+/* property cards */
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:.15s}
+.pc:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(16,48,47,.12)}
+.pa{height:120px;background:linear-gradient(140deg,var(--teal-l),var(--sand2));display:flex;align-items:center;justify-content:center;font-size:42px;position:relative;background-size:cover;background-position:center}
+.pa .tag{position:absolute;top:10px;left:10px}
+.pa .pp{position:absolute;top:10px;right:10px;background:var(--ink);color:#fff;font-size:10px;font-weight:700;border-radius:99px;padding:3px 9px}
+.pb{padding:12px 14px 14px}
+.pr{font-family:var(--f-m);font-weight:600;font-size:17px}
+.pt{font-weight:700;margin-top:3px}.pl{font-size:12px;color:var(--slate)}
+.ps{display:flex;gap:10px;font-size:12px;color:var(--slate);margin-top:8px;font-family:var(--f-m)}
+
+/* stamp stepper */
+.track{display:flex;margin:6px 0 4px}
+.step{flex:1;text-align:center;position:relative;min-width:0}
+.step::before{content:'';position:absolute;top:17px;left:-50%;width:100%;height:2px;background:var(--line);z-index:0}
+.step:first-child::before{display:none}
+.step.done::before,.step.cur::before{background:var(--teal)}
+.stamp{position:relative;z-index:1;display:inline-flex;width:36px;height:36px;border-radius:50%;border:3px double var(--line);background:#fff;color:var(--slate);align-items:center;justify-content:center;font-family:var(--f-m);font-weight:700;transform:rotate(-7deg)}
+.step.done .stamp{border-color:var(--teal);color:var(--teal);background:var(--teal-l)}
+.step.cur .stamp{border-color:var(--amber);color:var(--amber);background:var(--amber-l)}
+.step label{display:block;font-size:11px;margin-top:5px;color:var(--slate);font-weight:600;padding:0 2px}
+.step.cur label,.step.done label{color:var(--ink)}
+.mini{display:flex;gap:3px}.mini i{height:6px;flex:1;border-radius:3px;background:var(--line)}.mini i.d{background:var(--teal)}.mini i.c{background:var(--amber)}
+
+/* checklist & timeline */
+.cl{list-style:none;margin:0;padding:0}
+.cl li{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px;background:#fff}
+.cl li.dn{background:var(--moss-l);border-color:transparent}
+.cl li input{width:17px;height:17px}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:6px}
+.tl li{padding:0 0 10px 14px;position:relative;font-size:13px}
+.tl li::before{content:'';position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--teal)}
+.tl small{display:block;color:var(--slate)}
+.note{background:var(--sand);border-radius:9px;padding:8px 10px;margin-bottom:6px;font-size:13px}
+.note small{display:block;color:var(--slate)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:13px}.kv dt{color:var(--slate)}.kv dd{margin:0;font-weight:600}
+.split{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.leadcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+
+/* login */
+.lg{min-height:100vh;background:radial-gradient(1200px 500px at 80% -10%,#1F5250,transparent),var(--ink);color:#fff;padding:30px 18px}
+.lg .in{max-width:1040px;margin:0 auto}
+.lg h1{font-size:44px;line-height:1.05;margin:26px 0 10px;max-width:640px}
+.lg p.sub{color:#A9C5C1;max-width:560px;font-size:16px}
+.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:28px}
+.rc{background:var(--ink2);border:1px solid var(--ink3);border-radius:14px;padding:16px}
+.rc h3{font-size:15px;color:var(--amber);margin-bottom:4px}.rc p{font-size:12px;color:#9CBBB7;margin-bottom:10px;min-height:34px}
+.ub{display:block;width:100%;text-align:left;background:var(--ink);border:1px solid var(--ink3);color:#fff;border-radius:9px;padding:8px 10px;margin-top:6px;font-size:13px}
+.ub:hover{border-color:var(--amber)}.ub span{display:block;font-size:11px;color:#8FB0AC}
+
+@media(max-width:900px){
+  .g4,.g3{grid-template-columns:repeat(2,1fr)}.g2,.split{grid-template-columns:1fr}.f2,.f3{grid-template-columns:1fr}
+  .sb{position:fixed;left:0;top:0;transform:translateX(-100%);transition:.2s;z-index:60}.sb.open{transform:none}
+  .burger{display:inline-flex}.view{padding:16px 14px 70px}.top{padding:12px 14px}.lg h1{font-size:32px}
+}
+</style></head><body><div id="app"></div><script>'use strict';
+/* ===================== HartaOS core ===================== */
+const APP_NAME='HartaOS', KEY='HOS_v1';
+const LANGS={en:'EN',ms:'BM',zh:'中文'};
+const SOURCES=['Facebook','Instagram','TikTok','Xiaohongshu','WhatsApp','Website','Referral','Walk-in'];
+const LSTAGES=['New','Contacted','Qualified','With Listing Mgr','With Agent','Viewing','Offer','Won','Lost'];
+const PTYPES=['Condo','Apartment','Terrace','Semi-D','Bungalow','Shoplot','Office','Factory','Land'];
+const STATES=['Kuala Lumpur','Selangor','Penang','Johor','Perak','Negeri Sembilan','Melaka','Pahang','Kedah','Kelantan','Terengganu','Perlis','Sabah','Sarawak','Putrajaya','Labuan'];
+const CHANNELS=['website','iproperty','propertyguru','mudah','facebook'];
+const COMM_FLOW=['Pending','Earned','Invoiced','Received','Paid'];
+const ICON={Condo:'🏢',Apartment:'🏬',Terrace:'🏘️','Semi-D':'🏡',Bungalow:'🏠',Shoplot:'🏪',Office:'🏛️',Factory:'🏭',Land:'🌴'};
+
+const $=id=>document.getElementById(id);
+const val=id=>{const e=$(id);return e?String(e.value).trim():''};
+const num=id=>{const n=parseFloat(val(id));return isNaN(n)?0:n};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+'_'+Math.random().toString(36).slice(2,9);
+const nowISO=()=>new Date().toISOString();
+const addDays=(iso,n)=>{const d=new Date(iso);d.setDate(d.getDate()+n);return d.toISOString()};
+const daysTo=iso=>Math.ceil((new Date(iso)-new Date())/864e5);
+const fmtD=iso=>iso?new Date(iso).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const fmtDT=iso=>iso?new Date(iso).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+', '+new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'—';
+const rm=n=>'RM '+Math.round(n||0).toLocaleString('en-US');
+const rm2=n=>'RM '+(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const initials=n=>String(n).replace(/^(Encik|Mdm|Mr|Ms|Dr|Datin|Datuk)\s+/,'').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+/* ---------- i18n ---------- */
+const I18N={en:{},ms:{},zh:{}};
+const MISSING=new Set();
+function defineI18N(D){for(const k in D){I18N.en[k]=D[k][0];I18N.ms[k]=D[k][1];I18N.zh[k]=D[k][2]}}
+function curLang(){return (DB&&DB.session&&DB.session.lang)||'en'}
+function t(k,v){
+  let s=(I18N[curLang()]||{})[k];
+  if(s===undefined)s=I18N.en[k];
+  if(s===undefined){MISSING.add(k);return k}
+  if(v)for(const x in v){let r=v[x];if(typeof r==='string'&&r[0]==='@')r=t(r.slice(1));s=s.split('{'+x+'}').join(r)}
+  return s;
+}
+function tt(p,v){const k=p+'.'+v;const s=(I18N[curLang()]||{})[k];return s!==undefined?s:(I18N.en[k]!==undefined?I18N.en[k]:v)}
+
+/* ---------- storage ---------- */
+let DB=null;
+function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast(t('err.storage'))}}
+
+/* ---------- queries ---------- */
+const U=id=>DB.users.find(u=>u.id===id);
+const P=id=>DB.properties.find(p=>p.id===id);
+const L=id=>DB.leads.find(l=>l.id===id);
+const TX=id=>DB.transactions.find(x=>x.id===id);
+const OF=id=>DB.offers.find(o=>o.id===id);
+const me=()=>U(DB.session.userId);
+const byRole=r=>DB.users.filter(u=>u.role===r);
+const agrOf=pid=>DB.agreements.find(a=>a.propertyId===pid);
+const nameOf=id=>{const u=U(id);return u?u.name:'—'};
+const ptitle=id=>{const p=P(id);return p?p.title:'—'};
+
+/* ---------- workflow templates ---------- */
+const TPL={
+ sale:[
+  {stage:'offer',items:[{k:'earnest'},{k:'offer_signed'}]},
+  {stage:'spa',items:[{k:'lawyers'},{k:'spa_signed',unlocks:[{k:'rpgt_filed',days:60}]},{k:'deposit_10'}]},
+  {stage:'conditions',items:[{k:'loan_approved',if:'loan'},{k:'redemption',if:'propLoan'},{k:'state_consent',if:'foreign'},{k:'conditions_ok'}]},
+  {stage:'completion',items:[{k:'balance_paid'},{k:'mot_signed',unlocks:[{k:'mot_stamped',days:30}]},{k:'mot_stamped'},{k:'mot_lodged'},{k:'registered'}]},
+  {stage:'handover',items:[{k:'vacant'},{k:'utilities'},{k:'rpgt_filed'}]}
+ ],
+ rent:[
+  {stage:'booking',items:[{k:'holding'},{k:'tenant_docs'}]},
+  {stage:'agreement',items:[{k:'ta_drafted'},{k:'ta_signed',unlocks:[{k:'ta_stamped',days:30}]},{k:'deposits'}]},
+  {stage:'stamping',items:[{k:'ta_stamped'}]},
+  {stage:'handover',items:[{k:'inventory'},{k:'keys'},{k:'utilities_r'}]}
+ ]
+};
+function buildChecklist(type,o){
+  const out=[];
+  TPL[type].forEach((st,si)=>st.items.forEach(it=>{
+    if(it.if==='loan'&&!o.loan)return;
+    if(it.if==='propLoan'&&!o.propLoan)return;
+    if(it.if==='foreign'&&!o.foreign)return;
+    out.push({id:uid('c'),key:it.k,stage:si,done:false,doneAt:null,due:null,unlocks:it.unlocks||null});
+  }));
+  return out;
+}
+function rentScale(months){const y=months/12;return y<=3?1.25:(y<=4?1.5:1.75)}
+
+function calcComm(tx){
+  const ag=U(tx.agentId),C=DB.company,agr=agrOf(tx.propertyId);
+  let gross;
+  if(tx.type==='sale'){const rate=(agr&&agr.saleRate!=null)?agr.saleRate:C.defaultSaleRate;gross=tx.price*rate/100;tx.rateUsed=rate}
+  else{const m=(agr&&agr.rentMonths!=null)?agr.rentMonths:rentScale(tx.tenureMonths||12);gross=tx.price*m;tx.rateUsed=m}
+  const coPct=tx.coBroke&&tx.coBroke.on?(+tx.coBroke.pct||0):0;
+  const coAmt=gross*coPct/100,net=gross-coAmt;
+  const splitPct=ag?ag.splitPct:60;
+  const agentShare=net*splitPct/100;
+  const sst=gross*C.sstPct/100;
+  return {gross,coPct,coAmt,net,splitPct,agentShare,companyShare:net-agentShare,sst,invoice:gross+sst};
+}
+function refreshComm(tx){const st=tx.comm?tx.comm.status:'Pending';tx.comm=Object.assign(calcComm(tx),{status:st})}
+
+/* ---------- notifications ---------- */
+function notify(userId,k,v){DB.notifications.unshift({id:uid('n'),userId,k,v:v||{},read:false,at:nowISO()});if(DB.notifications.length>200)DB.notifications.length=200}
+function notifyRole(role,k,v){byRole(role).forEach(u=>notify(u.id,k,v))}
+
+/* ---------- transaction engine ---------- */
+function tlAdd(tx,k,extra){tx.timeline.unshift(Object.assign({at:nowISO(),by:DB.session.userId||null,k},extra||{}))}
+function tlText(e){return t(e.k,{item:e.item?t('ck.'+e.item):'',stage:e.stage?t('stg.'+e.stage):'',status:e.status?tt('cs',e.status):''})}
+
+function toggleCheck(txId,cid){
+  const tx=TX(txId);if(!tx||tx.status!=='In Progress')return;
+  const c=tx.checklist.find(x=>x.id===cid);if(!c)return;
+  c.done=!c.done;c.doneAt=c.done?nowISO():null;
+  if(c.done&&c.unlocks)c.unlocks.forEach(u=>{const g=tx.checklist.find(x=>x.key===u.k);if(g&&!g.done)g.due=addDays(c.doneAt,u.days)});
+  tlAdd(tx,c.done?'tl.checked':'tl.unchecked',{item:c.key});
+  save();
+}
+function advanceTx(txId){
+  const tx=TX(txId);if(!tx||tx.status!=='In Progress')return false;
+  const pend=tx.checklist.filter(c=>c.stage===tx.stage&&!c.done);
+  if(pend.length){toast(t('tx.pending_items',{n:pend.length}));return false}
+  const stages=TPL[tx.type];
+  if(tx.stage>=stages.length-1){completeTx(tx)}
+  else{
+    tx.stage++;
+    const sk=stages[tx.stage].stage;
+    tlAdd(tx,'tl.stage',{stage:sk});
+    notify(tx.ownerId,'n.tx_stage',{prop:ptitle(tx.propertyId),stage:'@stg.'+sk});
+  }
+  save();return true;
+}
+function completeTx(tx){
+  tx.status='Completed';tx.stage=TPL[tx.type].length;tx.completedAt=nowISO();
+  const p=P(tx.propertyId);if(p)p.status='Completed';
+  if(tx.type==='rent'){tx.tenancyStart=nowISO();tx.tenancyEnd=addDays(tx.tenancyStart,Math.round((tx.tenureMonths||12)*30.4))}
+  tx.comm.status='Earned';
+  const l=tx.leadId&&L(tx.leadId);if(l){l.stage='Won';l.updatedAt=nowISO()}
+  tlAdd(tx,'tl.completed');
+  notify(tx.ownerId,'n.tx_done',{prop:ptitle(tx.propertyId)});
+  notifyRole('admin','n.tx_done_admin',{prop:ptitle(tx.propertyId)});
+}
+function cancelTx(txId){
+  const tx=TX(txId);if(!tx||tx.status!=='In Progress')return;
+  tx.status='Cancelled';tx.comm.status='Pending';
+  const p=P(tx.propertyId);if(p&&p.status==='Under Offer')p.status='Active';
+  tlAdd(tx,'tl.cancelled');save();
+}
+function nextComm(txId){
+  const tx=TX(txId);if(!tx)return;
+  const i=COMM_FLOW.indexOf(tx.comm.status);if(i<1||i>=COMM_FLOW.length-1)return;
+  tx.comm.status=COMM_FLOW[i+1];
+  tlAdd(tx,'tl.comm',{status:tx.comm.status});
+  if(tx.comm.status==='Paid')notify(tx.agentId,'n.comm_paid',{prop:ptitle(tx.propertyId),amt:rm(tx.comm.agentShare)});
+  save();
+}
+function overdueItems(list){
+  const out=[];list.filter(x=>x.status==='In Progress').forEach(tx=>tx.checklist.forEach(c=>{if(!c.done&&c.due&&daysTo(c.due)<0)out.push({tx,c})}));return out;
+}
+function docsFor(p){
+  const d=['ic','title','quitrent','assessment'];
+  if(p.titleType==='Strata')d.push('strata');
+  if(p.hasLoan)d.push('loan');
+  return d;
+}
+function leadScore(l){
+  let s=0;if(l.phone)s+=20;if(l.intent)s+=20;if(l.budgetMax)s+=20;if(l.area)s+=20;if(l.timeline)s+=20;
+  return s>=80?'hot':(s>=50?'warm':'cold');
+}
+function matchProps(l){
+  const want=l.intent==='buy'?'sale':(l.intent==='rent'?'rent':null);if(!want)return [];
+  return DB.properties.filter(p=>p.status==='Active'&&p.purpose===want).map(p=>{
+    let s=0;
+    if(l.budgetMax&&p.price<=l.budgetMax*1.05&&p.price>=(l.budgetMin||0)*0.9)s+=2;
+    if(l.area&&(p.city+' '+p.state+' '+p.title).toLowerCase().includes(l.area.toLowerCase()))s+=2;
+    if(l.ptype&&p.ptype===l.ptype)s+=1;
+    return {p,s};
+  }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,5);
+}
+function renExpired(u){return u&&u.role==='agent'&&u.renExpiry&&daysTo(u.renExpiry)<0}
+function propChecks(p){
+  const agr=agrOf(p.id),ag=U(p.agentId);
+  return [
+    {k:'qa.agreement',ok:!!agr&&agr.status==='Signed'},
+    {k:'qa.ren',ok:!!ag&&!renExpired(ag)},
+    {k:'qa.desc',ok:(p.desc||'').length>=30},
+    {k:'qa.photos',ok:(p.images||[]).length>=1,soft:true},
+    {k:'qa.price',ok:p.price>0&&p.sqft>0}
+  ];
+}
+
+/* ---------- UI primitives ---------- */
+function toast(msg){const e=document.createElement('div');e.className='toast';e.textContent=msg;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+let MODAL=null;
+function openModal(html,wide){closeModal();const o=document.createElement('div');o.className='mo';o.innerHTML='<div class="md'+(wide?' wide':'')+'">'+html+'</div>';o.addEventListener('mousedown',e=>{if(e.target===o)closeModal()});document.body.appendChild(o);MODAL=o}
+function closeModal(){if(MODAL){MODAL.remove();MODAL=null}}
+const badge=(txt,c)=>'<span class="badge b-'+(c||'slate')+'">'+esc(txt)+'</span>';
+const PSC={Draft:'slate','Pending Review':'amber',Active:'teal','Under Offer':'coral',Completed:'moss',Withdrawn:'slate'};
+function psLabel(p){return p.status==='Completed'?t(p.purpose==='sale'?'ps.Sold':'ps.Rented'):tt('ps',p.status)}
+const psBadge=p=>badge(psLabel(p),PSC[p.status]);
+const LSC={New:'slate',Contacted:'slate',Qualified:'teal','With Listing Mgr':'amber','With Agent':'amber',Viewing:'teal',Offer:'coral',Won:'moss',Lost:'slate'};
+const lsBadge=s=>badge(tt('ls',s),LSC[s]);
+const CSC={Pending:'slate',Earned:'amber',Invoiced:'amber',Received:'teal',Paid:'moss'};
+const csBadge=s=>badge(tt('cs',s),CSC[s]);
+const scBadge=l=>{const s=leadScore(l);return badge(t('sc.'+s),s==='hot'?'coral':s==='warm'?'amber':'slate')};
+const kpi=(lk,v,s,c)=>'<div class="kpi '+(c||'')+'"><div class="l">'+t(lk)+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>';
+const sec=(title,actions)=>'<div class="sec"><h2>'+title+'</h2><span class="sp"></span>'+(actions||'')+'</div>';
+function tbl(heads,rows,emptyKey){
+  return '<div class="tw"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+(rows.join('')||'<tr><td colspan="'+heads.length+'" class="empty">'+t(emptyKey||'empty')+'</td></tr>')+'</tbody></table></div>';
+}
+const fld=(label,inner,cls)=>'<div class="fld '+(cls||'')+'"><label>'+label+'</label>'+inner+'</div>';
+const sel=(id,opts,cur,fn)=>'<select id="'+id+'">'+opts.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(cur)?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>';
+const inp=(id,v,type,ph)=>'<input id="'+id+'" type="'+(type||'text')+'" value="'+esc(v==null?'':v)+'" placeholder="'+esc(ph||'')+'">';
+const mHead=(title)=>'<div class="mh"><h3>'+title+'</h3><button class="btn sm ghost" data-act="close">✕</button></div>';
+
+function svgBars(items,color,h){
+  h=h||190;const w=520,pad=30,max=Math.max(1,...items.map(i=>i.v)),bw=(w-pad*2)/items.length;
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="'+h+'" role="img"><line x1="'+pad+'" y1="'+(h-pad)+'" x2="'+(w-pad)+'" y2="'+(h-pad)+'" stroke="#DDD5C2"/>'+
+  items.map((it,i)=>{const bh=it.v/max*(h-pad*2-14),x=pad+i*bw+bw*.18,y=h-pad-bh;return '<rect x="'+x+'" y="'+y+'" width="'+bw*.64+'" height="'+bh+'" rx="3" fill="'+(color||'#0F766E')+'"/><text x="'+(x+bw*.32)+'" y="'+(h-pad+14)+'" text-anchor="middle" font-size="10" fill="#5E6B6A">'+esc(it.l)+'</text><text x="'+(x+bw*.32)+'" y="'+(y-5)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#10302F">'+esc(it.d!=null?it.d:it.v)+'</text>'}).join('')+'</svg>';
+}
+
+/* ---------- seed data ---------- */
+function seed(){
+  const d=n=>addDays(nowISO(),n);
+  const db={company:{name:'Harta Prima Realty Sdn Bhd',ssm:'SSM 202401000000',firmNo:'E (1) 1234',address:'Level 12, Menara Prima, Jalan Ampang, 50450 Kuala Lumpur',phone:'+60 3-2161 8888',email:'hello@hartaprima.my',defaultSaleRate:2.5,defaultRentMonths:1,inhouseSplit:60,freelanceSplit:70,coBrokePct:50,sstPct:8},
+    users:[],properties:[],agreements:[],leads:[],campaigns:[],offers:[],viewings:[],transactions:[],notifications:[],session:{userId:null,page:'dash',lang:'en'}};
+  DB=db;
+  const ag=(id,name,type,ren,exp,split,ph)=>({id,role:'agent',name,email:name.split(' ')[0].toLowerCase()+'@hartaprima.my',phone:ph,agentType:type,ren,renExpiry:d(exp),splitPct:split,status:'active',joined:d(-400)});
+  db.users=[
+    {id:'u_admin',role:'admin',name:'Datin Farah Aziz',email:'farah@hartaprima.my',phone:'+60 12-300 1001',title:'Director'},
+    ag('u_ag1','Amirul Hakim','inhouse','REN 12345',210,60,'+60 12-345 6781'),
+    ag('u_ag2','Siti Nadhirah','inhouse','REN 12346',28,60,'+60 12-345 6782'),
+    ag('u_ag3','Kelvin Tan','freelance','REN 22871',300,70,'+60 16-770 2233'),
+    {id:'u_lm',role:'listing',name:'Nurul Aina',email:'aina@hartaprima.my',phone:'+60 12-300 1002'},
+    {id:'u_ld',role:'leads',name:'Jason Wong',email:'jason@hartaprima.my',phone:'+60 12-300 1003'},
+    {id:'u_ow1',role:'owner',name:'Encik Razak Hamid',ic:'700101-14-0000',ownerType:'Individual',nationality:'Malaysian',phone:'+60 13-221 4455',email:'razak@example.my',address:'Bukit Damansara, Kuala Lumpur'},
+    {id:'u_ow2',role:'owner',name:'Mdm Lim Siew Lan',ic:'650505-07-0000',ownerType:'Individual',nationality:'Malaysian',phone:'+60 12-880 1122',email:'limsl@example.my',address:'Bayan Lepas, Penang'},
+    {id:'u_ow3',role:'owner',name:'Mr Ravi Chandran',ic:'800303-10-0000',ownerType:'Individual',nationality:'Malaysian',phone:'+60 17-330 9988',email:'ravi@example.my',address:'Shah Alam, Selangor'}
+  ];
+  const pr=(id,o)=>db.properties.push(Object.assign({id,purpose:'sale',tenure:'Freehold',titleType:'Strata',furnished:'Partially',hasLoan:false,status:'Active',images:[],channels:{website:true,iproperty:false,propertyguru:false,mudah:false,facebook:false},qaNote:'',docs:{},createdAt:d(-60),beds:3,baths:2},o));
+  pr('p1',{ownerId:'u_ow1',agentId:'u_ag1',title:'Mont Kiara Skyline Condo',ptype:'Condo',city:'Mont Kiara',state:'Kuala Lumpur',address:'Jalan Kiara 3',price:980000,sqft:1450,hasLoan:true,desc:'High-floor corner unit with KL skyline view, renovated kitchen, 2 covered parking bays.',channels:{website:true,iproperty:true,propertyguru:true,mudah:false,facebook:true}});
+  pr('p2',{ownerId:'u_ow1',agentId:'u_ag2',title:'Subang Jaya Family Terrace',ptype:'Terrace',titleType:'Individual',city:'Subang Jaya',state:'Selangor',address:'Jalan USJ 9',price:720000,sqft:1900,beds:4,baths:3,desc:'Renovated double-storey terrace near USJ schools, extended kitchen, covered porch.',channels:{website:true,iproperty:true,propertyguru:false,mudah:false,facebook:false}});
+  pr('p3',{ownerId:'u_ow2',agentId:'u_ag1',title:'Bangsar South Studio',ptype:'Apartment',purpose:'rent',city:'Bangsar South',state:'Kuala Lumpur',address:'Jalan Kerinchi',price:2800,sqft:620,beds:1,baths:1,furnished:'Fully',desc:'Fully furnished studio next to KL Eco City LRT, pool and gym access, ready to move in.',channels:{website:true,iproperty:true,propertyguru:true,mudah:false,facebook:false}});
+  pr('p4',{ownerId:'u_ow2',agentId:'u_ag3',title:'Georgetown Heritage Shoplot',ptype:'Shoplot',titleType:'Individual',city:'George Town',state:'Penang',address:'Lebuh Armenian',price:1450000,sqft:2200,beds:0,baths:2,furnished:'Unfurnished',status:'Pending Review',desc:'Pre-war shoplot in UNESCO heritage zone, ground floor cafe potential, 3-storey.'});
+  pr('p5',{ownerId:'u_ow3',agentId:'u_ag3',title:'Setia Alam Semi-D',ptype:'Semi-D',titleType:'Individual',city:'Setia Alam',state:'Selangor',address:'Jalan Setia Prima',price:1200000,sqft:3100,beds:5,baths:4,hasLoan:true,status:'Under Offer',desc:'Corner semi-detached in gated community, 5 bedrooms, rooftop terrace and private garden.'});
+  pr('p6',{ownerId:'u_ow3',agentId:'u_ag2',title:'Medini Iskandar Office Suite',ptype:'Office',purpose:'rent',city:'Iskandar Puteri',state:'Johor',address:'Persiaran Medini',price:5500,sqft:2400,beds:0,baths:2,furnished:'Unfurnished',status:'Draft',desc:'Office suite.',qaNote:'Please add a fuller description, at least 3 photos and get the listing agreement signed.'});
+  pr('p7',{ownerId:'u_ow1',agentId:'u_ag1',title:'Cheras Apartment',ptype:'Apartment',city:'Cheras',state:'Kuala Lumpur',address:'Jalan Cheras Perdana',price:450000,sqft:950,status:'Completed',desc:'Well-kept 3 bedroom apartment near MRT Cheras, low-density development.'});
+  pr('p8',{ownerId:'u_ow2',agentId:'u_ag2',title:'Puchong Condo',ptype:'Condo',purpose:'rent',city:'Puchong',state:'Selangor',address:'Persiaran Puchong Jaya',price:1900,sqft:1050,status:'Completed',desc:'3 bedroom condo, partially furnished, near IOI Mall and LRT.'});
+  pr('p9',{ownerId:'u_ow3',agentId:'u_ag1',title:'Damansara Perdana Apartment',ptype:'Apartment',purpose:'rent',city:'Damansara Perdana',state:'Selangor',address:'Jalan PJU 8',price:2200,sqft:1000,status:'Under Offer',desc:'Renovated apartment near The Curve, fully fitted kitchen, 2 car parks.'});
+  pr('p10',{ownerId:'u_ow1',agentId:'u_ag2',title:'Ampang Hilir Condo',ptype:'Condo',city:'Ampang',state:'Kuala Lumpur',address:'Jalan Ampang Hilir',price:1100000,sqft:1300,beds:3,baths:2,desc:'Luxury condo minutes from KLCC, resort facilities, 24h security and 2 parking bays.',channels:{website:true,iproperty:false,propertyguru:true,mudah:false,facebook:false}});
+  db.properties.find(p=>p.id==='p1').docs={ic:{name:'ic-razak.pdf',status:'Verified'},title:{name:'strata-title.pdf',status:'Verified'},quitrent:{name:'quitrent.pdf',status:'Uploaded'}};
+  const agr=(pid,type,status,sr,rmn)=>{const p=P(pid);db.agreements.push({id:uid('agr'),propertyId:pid,ownerId:p.ownerId,agentId:p.agentId,type,start:d(-60),end:d(120),saleRate:p.purpose==='sale'?sr:null,rentMonths:p.purpose==='rent'?rmn:null,status,signedAt:status==='Signed'?d(-58):null})};
+  ['p1','p2','p7','p10'].forEach(i=>agr(i,'exclusive','Signed',2.5));agr('p5','exclusive','Signed',2.5);
+  agr('p3','open','Signed',null,1);agr('p8','exclusive','Signed',null,1.25);agr('p9','exclusive','Signed',null,1);
+  agr('p4','exclusive','Sent',3);agr('p6','open','Draft',null,1);
+  db.campaigns=[
+    {id:'c1',platform:'Facebook',name:'KL Condo Sales – Dec',spend:3200},{id:'c2',platform:'Instagram',name:'Reels – Rental Tours',spend:1800},
+    {id:'c3',platform:'TikTok',name:'Home Tour Series',spend:2400},{id:'c4',platform:'Xiaohongshu',name:'小红书 – KL Investors',spend:1500},{id:'c5',platform:'Website',name:'Google Search – Subang',spend:900}];
+  const ld=(id,o)=>db.leads.push(Object.assign({id,phone:'+60 1'+Math.floor(10000000+Math.random()*8999999),intent:'buy',budgetMin:0,budgetMax:0,area:'',ptype:'',timeline:'',lang:'en',notes:[],stage:'New',createdAt:d(-10),updatedAt:d(-2),agentId:null,matched:[],campaignId:null,leadsMgrId:'u_ld'},o));
+  ld('l1',{name:'Lim Hui Ying',source:'Facebook',campaignId:'c1',budgetMin:600000,budgetMax:800000,area:'Subang',ptype:'Terrace',timeline:'1-3 months',stage:'With Agent',agentId:'u_ag2',matched:['p2']});
+  ld('l2',{name:'Farid Ismail',source:'Instagram',campaignId:'c2',intent:'rent',budgetMin:2500,budgetMax:3000,area:'Bangsar',timeline:'Immediate',stage:'Viewing',agentId:'u_ag1',matched:['p3']});
+  ld('l3',{name:'Wendy Ong',source:'TikTok',campaignId:'c3',intent:'rent',budgetMin:2000,budgetMax:2500,area:'Damansara',timeline:'1-3 months',stage:'With Listing Mgr'});
+  ld('l4',{name:'Zhang Wei 张伟',source:'Xiaohongshu',campaignId:'c4',lang:'zh',budgetMin:900000,budgetMax:1200000,area:'Mont Kiara',ptype:'Condo',timeline:'Immediate',stage:'With Listing Mgr'});
+  ld('l5',{name:'Hafiz Rahman',source:'Facebook',campaignId:'c1',budgetMin:400000,budgetMax:500000,area:'Cheras',timeline:'3+ months',stage:'Qualified'});
+  ld('l6',{name:'Datuk Hamid',source:'Website',campaignId:'c5',intent:'sell',area:'Damansara Heights',timeline:'1-3 months',stage:'Qualified',notes:[{by:'u_ld',at:d(-3),text:'Owns a bungalow, wants a valuation first.'}]});
+  ld('l7',{name:'Priya Nair',source:'WhatsApp',intent:'rent',budgetMin:1800,budgetMax:2200,area:'Puchong',stage:'Contacted'});
+  ld('l8',{name:'Aiman Zulkifli',source:'TikTok',campaignId:'c3',phone:'',intent:'',stage:'New',createdAt:d(-1)});
+  ld('l9',{name:'Chloe Tan',source:'Instagram',campaignId:'c2',intent:'rent',stage:'New',createdAt:d(-1)});
+  ld('l10',{name:'Mr Chan Wei Ming',source:'Facebook',campaignId:'c1',budgetMin:650000,budgetMax:720000,area:'Subang',timeline:'Immediate',stage:'Offer',agentId:'u_ag2',matched:['p2']});
+  ld('l11',{name:'Ms Aisyah',source:'Referral',intent:'rent',budgetMin:2500,budgetMax:2800,area:'Bangsar',timeline:'Immediate',stage:'Offer',agentId:'u_ag1',matched:['p3']});
+  ld('l12',{name:'Dr Hannah Lee',source:'Facebook',campaignId:'c1',budgetMin:1100000,budgetMax:1250000,area:'Setia Alam',timeline:'Immediate',stage:'Won',agentId:'u_ag3',matched:['p5']});
+  ld('l13',{name:'Brandon Lee',source:'TikTok',campaignId:'c3',budgetMin:300000,budgetMax:350000,area:'Cheras',stage:'Lost',lostReason:'Budget too low'});
+  ld('l14',{name:'Mdm Kamariah',source:'Referral',intent:'landlord',area:'Mont Kiara',timeline:'Immediate',stage:'With Listing Mgr'});
+  const vw=(o)=>db.viewings.push(Object.assign({id:uid('vw'),status:'Scheduled',feedback:''},o));
+  vw({propertyId:'p3',leadId:'l2',agentId:'u_ag1',at:d(2)});vw({propertyId:'p2',leadId:'l1',agentId:'u_ag2',at:d(3)});
+  vw({propertyId:'p5',leadId:'l12',agentId:'u_ag3',at:d(-45),status:'Completed',feedback:'Loved the layout and garden. Wants to make an offer.'});
+  vw({propertyId:'p2',leadId:'l10',agentId:'u_ag2',at:d(-3),status:'Completed',feedback:'Interested, will offer below asking. Concerned about the kitchen age.'});
+  const of=(id,o)=>db.offers.push(Object.assign({id,counter:0,tenure:12,status:'Pending Owner',createdAt:d(-1),notes:''},o));
+  of('o1',{propertyId:'p2',type:'sale',party:'Mr Chan Wei Ming',phone:'+60 12-777 1000',amount:690000,leadId:'l10',agentId:'u_ag2'});
+  of('o2',{propertyId:'p3',type:'rent',party:'Ms Aisyah',phone:'+60 19-221 8000',amount:2700,tenure:12,leadId:'l11',agentId:'u_ag1'});
+  of('o3',{propertyId:'p5',type:'sale',party:'Dr Hannah Lee',phone:'+60 16-300 4000',amount:1180000,status:'Accepted',leadId:'l12',agentId:'u_ag3',createdAt:d(-50)});
+  of('o4',{propertyId:'p7',type:'sale',party:'Ms Fiona Yap',phone:'+60 12-100 2000',amount:440000,status:'Accepted',agentId:'u_ag1',createdAt:d(-80)});
+  of('o5',{propertyId:'p8',type:'rent',party:'Mr Daniel Koh',phone:'+60 12-200 3000',amount:1900,tenure:24,status:'Accepted',agentId:'u_ag2',createdAt:d(-700)});
+  of('o6',{propertyId:'p9',type:'rent',party:'Ms Farah Zain',phone:'+60 12-900 6000',amount:2200,tenure:12,status:'Accepted',agentId:'u_ag1',createdAt:d(-45)});
+  const mk=(o)=>{
+    const p=P(o.pid);
+    const tx={id:uid('tx'),type:o.type,propertyId:o.pid,ownerId:p.ownerId,agentId:o.agent,party:o.party,partyPhone:'',price:o.price,tenureMonths:o.tenure||0,loan:!!o.loan,foreign:!!o.foreign,coBroke:o.co||{on:false,agency:'',agent:'',pct:0},stage:o.stage||0,status:o.status||'In Progress',createdAt:d(o.created||-30),leadId:o.lead||null,offerId:o.offer||null,checklist:[],timeline:[]};
+    tx.checklist=buildChecklist(tx.type,{loan:tx.loan,propLoan:p.hasLoan,foreign:tx.foreign});
+    (o.done||[]).forEach(([key,ago])=>{const c=tx.checklist.find(x=>x.key===key);if(!c)return;c.done=true;c.doneAt=d(-ago);if(c.unlocks)c.unlocks.forEach(u=>{const g=tx.checklist.find(x=>x.key===u.k);if(g)g.due=addDays(c.doneAt,u.days)})});
+    if(o.all)tx.checklist.forEach((c,i)=>{c.done=true;c.doneAt=d(-o.all+i%3)});
+    tx.timeline=[{at:d(o.created||-30),by:o.agent,k:'tl.created'}];
+    db.transactions.push(tx);refreshComm(tx);tx.comm.status=o.cs||'Pending';
+    if(o.completed){tx.completedAt=d(-o.completed);if(tx.type==='rent'){tx.tenancyStart=d(-o.tenancyAgo);tx.tenancyEnd=addDays(tx.tenancyStart,Math.round(tx.tenureMonths*30.4))}tx.timeline.unshift({at:tx.completedAt,by:o.agent,k:'tl.completed'})}
+    return tx;
+  };
+  mk({type:'sale',pid:'p5',agent:'u_ag3',price:1180000,party:'Dr Hannah Lee',loan:true,stage:2,created:-45,lead:'l12',offer:'o3',co:{on:true,agency:'Century Homes Sdn Bhd',agent:'Faizal Ahmad',pct:50},
+    done:[['earnest',44],['offer_signed',43],['lawyers',40],['spa_signed',30],['deposit_10',29],['loan_approved',8]]});
+  mk({type:'sale',pid:'p7',agent:'u_ag1',price:440000,party:'Ms Fiona Yap',stage:5,status:'Completed',created:-80,all:36,completed:35,cs:'Received',offer:'o4'});
+  mk({type:'rent',pid:'p8',agent:'u_ag2',price:1900,tenure:24,party:'Mr Daniel Koh',stage:4,status:'Completed',created:-700,all:690,completed:675,tenancyAgo:675,cs:'Paid',offer:'o5'});
+  mk({type:'rent',pid:'p9',agent:'u_ag1',price:2200,tenure:12,party:'Ms Farah Zain',stage:2,created:-45,offer:'o6',done:[['holding',44],['tenant_docs',43],['ta_drafted',42],['ta_signed',41],['deposits',41]]});
+  const tx1=db.transactions[0];tlAdd(tx1,'tl.stage',{stage:'conditions'});
+  notify('u_ow1','n.offer_new',{prop:'Subang Jaya Family Terrace'});
+  notify('u_ow2','n.offer_new',{prop:'Bangsar South Studio'});
+  notify('u_ow2','n.agr_sent',{prop:'Georgetown Heritage Shoplot'});
+  notify('u_lm','n.lead_lm',{name:'Zhang Wei 张伟'});notify('u_lm','n.listing_submitted',{prop:'Georgetown Heritage Shoplot',agent:'Kelvin Tan'});
+  notify('u_ag2','n.offer_new_agent',{prop:'Subang Jaya Family Terrace'});
+  return db;
+}
+
+/* ===================== dictionary: key -> [EN, BM, 中文] ===================== */
+
+const _R=[
+/* app / nav */
+["tagline","Property agency OS","Sistem pengurusan hartanah","房产代理管理系统"],
+["logout","Log out","Log keluar","退出登录"],["close","Close","Tutup","关闭"],["cancel","Cancel","Batal","取消"],["save","Save","Simpan","保存"],["edit","Edit","Sunting","编辑"],["open","Open","Buka","打开"],
+["empty","Nothing here yet","Belum ada data","暂无数据"],["search","Search…","Cari…","搜索…"],["all","All","Semua","全部"],["any","Any","Mana-mana","不限"],["none","None","Tiada","无"],
+["viewall","View all","Lihat semua","查看全部"],["perMonth","/mo","/bln","/月"],["bed","bed","bilik","房"],["bath","bath","mandi","卫"],["months","months","bulan","个月"],["months.rent","month(s) rent","bulan sewa","个月租金"],
+["timeline","Timeline","Garis masa","时间线"],["expired","Expired","Tamat tempoh","已过期"],["expiring","Expiring soon","Hampir tamat","即将到期"],
+["due","Due {d}","Tarikh akhir {d}","截止 {d}"],["overdue","Overdue {n}d","Lewat {n} hari","逾期 {n} 天"],["overdue.n","{n} overdue","{n} lewat","{n} 项逾期"],["overdue.title","Statutory deadlines overdue","Tarikh akhir berkanun telah lewat","法定期限已逾期"],
+["nav.dash","Dashboard","Papan pemuka","仪表板"],["nav.tx","Transactions","Transaksi","交易"],["nav.props","Properties","Hartanah","房产"],["nav.team","Team","Pasukan","团队"],["nav.owners","Owners","Pemilik","业主"],["nav.leads","Leads","Prospek","潜在客户"],["nav.comm","Commission","Komisen","佣金"],["nav.settings","Settings","Tetapan","设置"],
+["nav.viewings","Viewings","Tontonan","看房"],["nav.offers","Offers","Tawaran","报价"],["nav.docs","Documents","Dokumen","文件"],["nav.inbox","Lead inbox","Peti masuk prospek","线索收件箱"],["nav.qa","Listing QA","Semakan penyenaraian","房源审核"],["nav.campaigns","Campaigns","Kempen","广告活动"],
+["role.admin","Agency Admin","Admin Agensi","公司管理员"],["role.agent","Property Agent","Ejen Hartanah","房产经纪"],["role.owner","Property Owner","Pemilik Hartanah","业主"],["role.listing","Listing Manager","Pengurus Penyenaraian","房源经理"],["role.leads","Leads Manager","Pengurus Prospek","线索经理"],
+["role.admin.d","Run the company: deals, team, commission, settings","Urus syarikat: urusan, pasukan, komisen, tetapan","管理公司：交易、团队、佣金、设置"],
+["role.agent.d","In-house or freelance agent: owners, listings, viewings, deals","Ejen dalaman atau bebas: pemilik, senarai, tontonan, urusan","内部或自由经纪：业主、房源、看房、成交"],
+["role.owner.d","Track your property, approve offers, sign agreements","Jejak hartanah, luluskan tawaran, tandatangan perjanjian","跟踪房产、审批报价、签署协议"],
+["role.listing.d","Review listings, publish, match leads to agents","Semak senarai, terbit, padankan prospek kepada ejen","审核房源、发布、为线索分配经纪"],
+["role.leads.d","Capture and qualify leads from social media","Kumpul dan layak prospek daripada media sosial","从社交媒体收集并筛选线索"],
+["at.inhouse","In-house","Dalaman","内部"],["at.freelance","Freelance","Bebas","自由"],
+["login.title","Choose a demo account","Pilih akaun demo","选择演示账户"],["login.sub","Owner to completion, one workflow for the whole agency.","Dari pemilik hingga selesai, satu aliran kerja untuk seluruh agensi.","从业主到成交，全公司一套流程。"],
+["login.demo","Demo data is stored in this browser only.","Data demo disimpan dalam pelayar ini sahaja.","演示数据仅保存在此浏览器中。"],["login.reset","Reset demo data","Set semula data demo","重置演示数据"],
+["err.storage","Storage full or blocked","Storan penuh atau disekat","存储已满或被阻止"],["err.render","Something went wrong on this page","Sesuatu tidak kena pada halaman ini","此页面出错"],["err.pdf","PDF library not loaded (offline?)","Pustaka PDF tidak dimuatkan (luar talian?)","PDF 组件未加载（离线？）"],
+["err.no_active","No active listing available","Tiada senarai aktif","没有可用的在售房源"],["err.offer_req","Enter party name and amount","Isi nama pihak dan jumlah","请填写对方姓名与金额"],["err.owner_name","Name is required","Nama diperlukan","请填写姓名"],["err.prop_req","Title, city, price and size are required","Tajuk, bandar, harga dan saiz diperlukan","请填写标题、城市、价格和面积"],["err.rate_cap","Sale commission cannot exceed 3% (BOVAEP scale); rent must be above 0","Komisen jualan tidak boleh melebihi 3% (skala BOVAEP); sewa mesti melebihi 0","销售佣金不得超过3%（BOVAEP标准）；租赁月数须大于0"],["err.when","Choose a date and time","Pilih tarikh dan masa","请选择日期和时间"],
+["ok.saved","Saved","Disimpan","已保存"],["ok.submitted","Submitted for review","Dihantar untuk semakan","已提交审核"],["ok.onboarded","Owner onboarded","Pemilik didaftarkan","业主已登记"],["ok.offer_sent","Offer sent to owner","Tawaran dihantar kepada pemilik","报价已发送给业主"],
+["notif.title","Notifications","Notifikasi","通知"],["notif.none","No notifications","Tiada notifikasi","暂无通知"],
+/* purposes, types */
+["pur.sale","For sale","Dijual","出售"],["pur.rent","For rent","Disewa","出租"],["tt.sale","Sale","Jualan","买卖"],["tt.rent","Rental","Sewaan","租赁"],["tt.Strata","Strata","Strata","分层地契"],["tt.Individual","Individual","Individu","独立地契"],["tn.Freehold","Freehold","Pegangan bebas","永久地契"],["tn.Leasehold","Leasehold","Pegangan pajakan","租赁地契"],
+["fu.Unfurnished","Unfurnished","Tanpa perabot","无家具"],["fu.Partially","Partially furnished","Separa perabot","部分家具"],["fu.Fully","Fully furnished","Perabot penuh","全家具"],
+["pt.Condo","Condominium","Kondominium","公寓(Condo)"],["pt.Apartment","Apartment","Pangsapuri","公寓(Apartment)"],["pt.Terrace","Terrace house","Rumah teres","排屋"],["pt.Semi-D","Semi-detached","Semi-D","半独立屋"],["pt.Bungalow","Bungalow","Banglo","独立式洋房"],["pt.Shoplot","Shoplot","Lot kedai","店屋"],["pt.Office","Office","Pejabat","办公室"],["pt.Factory","Factory","Kilang","工厂"],["pt.Land","Land","Tanah","土地"],
+["nat.Malaysian","Malaysian","Warganegara","马来西亚公民"],["nat.PR","Permanent resident","Penduduk tetap","永久居民"],["nat.Foreigner","Foreigner","Warga asing","外国人"],["ot.Individual","Individual","Individu","个人"],["ot.Company","Company","Syarikat","公司"],
+["ps.Draft","Draft","Draf","草稿"],["ps.Pending Review","Pending review","Menunggu semakan","待审核"],["ps.Active","Active","Aktif","在售/在租"],["ps.Under Offer","Under offer","Dalam tawaran","洽谈中"],["ps.Completed","Completed","Selesai","已完成"],["ps.Withdrawn","Withdrawn","Ditarik balik","已撤回"],["ps.Sold","Sold","Terjual","已售出"],["ps.Rented","Rented","Disewa","已出租"],
+["ls.New","New","Baharu","新线索"],["ls.Contacted","Contacted","Dihubungi","已联系"],["ls.Qualified","Qualified","Layak","已筛选"],["ls.With Listing Mgr","With listing mgr","Pengurus senarai","房源经理处"],["ls.With Agent","With agent","Bersama ejen","经纪跟进"],["ls.Viewing","Viewing","Tontonan","看房中"],["ls.Offer","Offer","Tawaran","报价中"],["ls.Won","Won","Berjaya","成交"],["ls.Lost","Lost","Hilang","流失"],
+["sc.hot","Hot","Panas","高"],["sc.warm","Warm","Suam","中"],["sc.cold","Cold","Sejuk","低"],
+["cs.Pending","Pending","Menunggu","待定"],["cs.Earned","Earned","Diperoleh","已赚取"],["cs.Invoiced","Invoiced","Diinvois","已开票"],["cs.Received","Received","Diterima","已收款"],["cs.Paid","Paid out","Dibayar","已发放"],
+["cs.act.Invoiced","Mark invoiced","Tanda diinvois","标记已开票"],["cs.act.Received","Mark received","Tanda diterima","标记已收款"],["cs.act.Paid","Mark paid out","Tanda dibayar","标记已发放"],
+["os.Pending Owner","Awaiting owner","Menunggu pemilik","待业主决定"],["os.Accepted","Accepted","Diterima","已接受"],["os.Countered","Countered","Tawaran balas","已还价"],["os.Rejected","Rejected","Ditolak","已拒绝"],
+["vs.Scheduled","Scheduled","Dijadual","已安排"],["vs.Completed","Done","Selesai","已完成"],["vs.Cancelled","Cancelled","Dibatalkan","已取消"],
+["ds.Missing","Missing","Tiada","缺失"],["ds.Uploaded","Uploaded","Dimuat naik","已上传"],["ds.Verified","Verified","Disahkan","已核实"],
+["as.Draft","Draft","Draf","草稿"],["as.Sent","Sent to owner","Dihantar","已发送"],["as.Signed","Signed","Ditandatangani","已签署"],
+["txs.In Progress","In progress","Dalam proses","进行中"],["txs.Completed","Completed","Selesai","已完成"],["txs.Cancelled","Cancelled","Dibatalkan","已取消"],
+["tm.Immediate","Immediate","Segera","立即"],["tm.1-3 months","1-3 months","1-3 bulan","1-3个月"],["tm.3+ months","3+ months","3+ bulan","3个月以上"],
+["lr.Budget too low","Budget too low","Bajet terlalu rendah","预算太低"],["lr.Bought elsewhere","Bought elsewhere","Beli di tempat lain","已在别处成交"],["lr.No response","No response","Tiada maklum balas","无回应"],["lr.Not ready","Not ready","Belum bersedia","尚未准备好"],["lr.Other","Other","Lain-lain","其他"],
+["int.buy","Buy","Beli","购买"],["int.rent","Rent","Sewa","租房"],["int.sell","Sell","Jual","出售"],["int.landlord","Landlord (rent out)","Tuan rumah (sewakan)","房东（出租）"],
+["ch.website","Own website","Laman web sendiri","自家网站"],["ch.iproperty","iProperty","iProperty","iProperty"],["ch.propertyguru","PropertyGuru","PropertyGuru","PropertyGuru"],["ch.mudah","Mudah","Mudah","Mudah"],["ch.facebook","Facebook","Facebook","Facebook"],["ch.none","Not published","Belum diterbit","尚未发布"],
+["doc.ic","Owner IC / SSM","IC / SSM pemilik","业主身份证/SSM"],["doc.title","Documents","Dokumen","文件"],["doc.quitrent","Quit rent receipt","Resit cukai tanah","地税收据"],["doc.assessment","Assessment receipt","Resit cukai pintu","门牌税收据"],["doc.strata","Strata title / maintenance","Hakmilik strata / penyelenggaraan","分层地契/管理费"],["doc.loan","Loan statement","Penyata pinjaman","贷款对账单"],["doc.upload","Upload","Muat naik","上传"],["doc.verify","Verify","Sahkan","核实"],
+/* fields */
+["f.title","Title","Tajuk","标题"],["f.purpose","Purpose","Tujuan","用途"],["f.ptype","Property type","Jenis hartanah","房产类型"],["f.titleType","Title type","Jenis hakmilik","地契类型"],["f.tenure","Tenure","Pegangan","地契年限"],["f.address","Address","Alamat","地址"],["f.city","City / area","Bandar / kawasan","城市/区域"],["f.state","State","Negeri","州属"],["f.price","Price (RM)","Harga (RM)","价格 (RM)"],["f.sqft","Size (sqft)","Saiz (kps)","面积 (平方尺)"],["f.furnished","Furnishing","Perabot","家具"],["f.beds","Bedrooms","Bilik tidur","卧室"],["f.baths","Bathrooms","Bilik mandi","浴室"],["f.hasLoan","Property has an existing loan","Hartanah ada pinjaman sedia ada","房产有未清贷款"],["f.desc","Description","Penerangan","描述"],
+["f.photos","Photos","Foto","照片"],["f.photos.hint","Up to 4 photos, auto-compressed","Sehingga 4 foto, dimampatkan automatik","最多4张，自动压缩"],
+["f.name","Name","Nama","姓名"],["f.ic","IC / SSM no.","No. IC / SSM","身份证/SSM号"],["f.phone","Phone","Telefon","电话"],["f.email","Email","E-mel","电邮"],["f.nationality","Nationality","Kewarganegaraan","国籍"],["f.ownerType","Owner type","Jenis pemilik","业主类型"],["f.agent","Agent","Ejen","经纪"],["f.owner","Owner","Pemilik","业主"],["f.contact","Contact","Hubungan","联系方式"],
+["f.status","Status","Status","状态"],["f.type","Type","Jenis","类型"],["f.stage","Stage","Peringkat","阶段"],["f.date","Date","Tarikh","日期"],["f.when","Date & time","Tarikh & masa","日期时间"],["f.party","Buyer / tenant","Pembeli / penyewa","买家/租客"],["f.amount","Amount (RM)","Jumlah (RM)","金额 (RM)"],["f.property","Property","Hartanah","房产"],["f.lead","Lead","Prospek","线索"],["f.notes","Notes","Nota","备注"],["f.specs","Specs","Spesifikasi","规格"],["f.channels","Channels","Saluran","渠道"],["f.period","Period","Tempoh","期限"],["f.commission","Commission","Komisen","佣金"],
+["f.agrType","Agreement type","Jenis perjanjian","协议类型"],["f.start","Start date","Tarikh mula","开始日期"],["f.duration","Duration","Tempoh","期限"],["f.saleRate","Sale commission %","Komisen jualan %","销售佣金 %"],["f.rentMonths","Rent commission (months)","Komisen sewa (bulan)","租赁佣金（月数）"],["agt.exclusive","Exclusive","Eksklusif","独家"],["agt.open","Open","Terbuka","非独家"],
+["f.tenureMonths","Tenancy (months)","Tempoh sewa (bulan)","租期（月）"],["f.role","Role","Peranan","角色"],["f.split","Commission split","Pecahan komisen","佣金分成"],["f.renExpiry","REN expiry","Tamat REN","REN到期日"],["f.emergency","Emergency contact","Hubungan kecemasan","紧急联系人"],
+["f.source","Source","Sumber","来源"],["f.campaign","Campaign","Kempen","活动"],["f.intent","Intent","Niat","意向"],["f.budget","Budget","Bajet","预算"],["f.budgetMin","Budget min (RM)","Bajet min (RM)","最低预算"],["f.budgetMax","Budget max (RM)","Bajet maks (RM)","最高预算"],["f.timeline","Timeline","Garis masa","时间"],["f.area","Preferred area","Kawasan pilihan","意向区域"],["f.language","Language","Bahasa","语言"],["f.score","Score","Skor","评分"],["f.platform","Platform","Platform","平台"],
+["f.sqftmin","Min sqft","Min kps","最小面积"],["f.pricemax","Max price","Harga maks","最高价格"],["sort.commercial","Commercial first","Komersial dahulu","商业优先"],["sort.low","Lowest price","Harga terendah","价格最低"],["sort.high","Highest price","Harga tertinggi","价格最高"],
+/* onboarding & property */
+["ob.title","Onboard owner & property","Daftar pemilik & hartanah","登记业主与房产"],["ob.s1","Owner","Pemilik","业主"],["ob.s2","Property","Hartanah","房产"],["ob.s3","Listing agreement","Perjanjian penyenaraian","委托协议"],["ob.existing","Existing owner","Pemilik sedia ada","已有业主"],["ob.new","+ New owner","+ Pemilik baharu","+ 新业主"],["ob.ignored","Owner fields are ignored when an existing owner is selected.","Medan pemilik diabaikan jika pemilik sedia ada dipilih.","选择已有业主时，下方业主信息将被忽略。"],
+["ob.cap","Sale commission is capped at 3% (BOVAEP). Rental scale: 1.25 months up to 3 yrs.","Komisen jualan dihad 3% (BOVAEP). Skala sewa: 1.25 bulan sehingga 3 tahun.","销售佣金上限3%（BOVAEP）。租赁标准：3年内1.25个月。"],["ob.send","Send agreement to owner for signing","Hantar perjanjian kepada pemilik untuk ditandatangani","发送协议给业主签署"],["ob.save","Create","Cipta","创建"],["ob.addprop","Property","Hartanah","房产"],
+["prop.edit","Edit property","Sunting hartanah","编辑房产"],["prop.submit","Submit for review","Hantar untuk semakan","提交审核"],["prop.withdraw","Withdraw","Tarik balik","撤回"],
+["agr.title","Listing agreement","Perjanjian penyenaraian","委托协议"],["agr.new","New agreement","Perjanjian baharu","新建协议"],["agr.none","No agreement yet. Listing cannot go live without a signed agreement.","Tiada perjanjian. Senarai tidak boleh diterbit tanpa perjanjian bertandatangan.","尚无协议。没有已签协议无法上架。"],["agr.send","Send to owner","Hantar kepada pemilik","发送给业主"],["agr.sign","Sign agreement","Tandatangani perjanjian","签署协议"],
+["qa.review","Review listing","Semak senarai","审核房源"],["qa.approve","Approve & publish","Lulus & terbit","通过并发布"],["qa.return","Return to agent","Pulangkan kepada ejen","退回经纪"],["qa.returned","Returned by listing manager","Dipulangkan oleh pengurus senarai","房源经理退回"],["qa.note","Note to agent","Nota kepada ejen","给经纪的备注"],["qa.warn","Warning","Amaran","警告"],["qa.fail","Fix needed","Perlu dibetulkan","需修改"],["qa.cannot","A blocking check failed; return it to the agent.","Semakan kritikal gagal; pulangkan kepada ejen.","有关键项未通过，请退回经纪。"],
+["qa.agreement","Signed listing agreement","Perjanjian bertandatangan","已签署委托协议"],["qa.ren","Agent REN valid","REN ejen sah","经纪REN有效"],["qa.desc","Description at least 30 characters","Penerangan sekurang-kurangnya 30 aksara","描述至少30字"],["qa.photos","At least 1 photo","Sekurang-kurangnya 1 foto","至少1张照片"],["qa.price","Price and size filled","Harga dan saiz diisi","已填价格与面积"],["qa.queue","Awaiting review","Menunggu semakan","待审核"],["qa.live","Live listings & channels","Senarai aktif & saluran","在线房源与渠道"],
+/* offers, tx */
+["offer.new","New offer","Tawaran baharu","新报价"],["offer.send","Send to owner","Hantar kepada pemilik","发送给业主"],["offer.accept","Accept","Terima","接受"],["offer.counter","Counter","Balas","还价"],["offer.reject","Reject","Tolak","拒绝"],["offer.drop","Buyer declined","Pembeli menolak","买家拒绝"],["offer.theirs","Their offer","Tawaran mereka","对方报价"],["offer.yourcounter","Your counter (RM)","Tawaran balas anda (RM)","您的还价 (RM)"],["offer.sendcounter","Send counter","Hantar tawaran balas","发送还价"],
+["viewing.new","Schedule viewing","Jadual tontonan","安排看房"],["vw.done","Mark done","Tanda selesai","标记完成"],["vw.feedback","Feedback","Maklum balas","反馈"],["vw.walkin","Walk-in / no lead","Walk-in / tiada prospek","直接到访/无线索"],["vw.hint","Owner and agent are notified.","Pemilik dan ejen dimaklumkan.","业主和经纪将收到通知。"],
+["tx.start","Start transaction","Mulakan transaksi","开始交易"],["tx.create","Create transaction","Cipta transaksi","创建交易"],["tx.loan","Buyer needs a bank loan","Pembeli perlukan pinjaman bank","买家需要银行贷款"],["tx.foreign","Foreign buyer (State Authority consent)","Pembeli asing (kelulusan Pihak Berkuasa Negeri)","外国买家（需州政府批准）"],["tx.propLoan","Property has an existing loan: a redemption step will be added.","Hartanah ada pinjaman: langkah penebusan ditambah.","房产有贷款：将加入赎回步骤。"],
+["tx.advance","Next stage","Peringkat seterusnya","下一阶段"],["tx.complete","Complete deal","Selesaikan urusan","完成交易"],["tx.cancel","Cancel deal","Batalkan urusan","取消交易"],["tx.pending_items","{n} checklist item(s) still open in this stage","{n} item senarai semak masih terbuka","本阶段还有 {n} 项未完成"],["tenancy.ends","Tenancy ends","Tamat sewa","租约到期"],["tenancy.soon","Tenancies ending soon","Sewa hampir tamat","租约即将到期"],
+["stg.offer","Offer","Tawaran","报价"],["stg.spa","SPA","SPA","买卖合约"],["stg.conditions","Conditions","Syarat","条件"],["stg.completion","Completion","Penyempurnaan","交割"],["stg.handover","Handover","Serahan","交接"],["stg.booking","Booking","Tempahan","订金"],["stg.agreement","Tenancy agreement","Perjanjian sewa","租约"],["stg.stamping","Stamping","Penyetemperan","缴付印花税"],
+["ck.earnest","Earnest deposit received (~2%)","Deposit tanda diterima (~2%)","收到订金（约2%）"],["ck.offer_signed","Offer / booking form signed","Borang tawaran ditandatangani","报价/订购单已签"],["ck.lawyers","Lawyers appointed","Peguam dilantik","已委任律师"],["ck.spa_signed","SPA signed","SPA ditandatangani","买卖合约已签"],["ck.deposit_10","10% deposit paid","Deposit 10% dibayar","已付10%订金"],
+["ck.loan_approved","Bank loan approved","Pinjaman bank diluluskan","银行贷款获批"],["ck.redemption","Existing loan redemption arranged","Penebusan pinjaman diatur","已安排赎回旧贷款"],["ck.state_consent","State Authority consent obtained","Kelulusan Pihak Berkuasa Negeri diperoleh","已获州政府批准"],["ck.conditions_ok","Conditions satisfied","Syarat dipenuhi","条件已满足"],
+["ck.balance_paid","Balance purchase price paid","Baki harga dibayar","尾款已付"],["ck.mot_signed","Memorandum of Transfer signed","Memorandum Pindahmilik ditandatangani","过户文件(MOT)已签"],["ck.mot_stamped","MOT stamped (within 30 days)","MOT disetem (dalam 30 hari)","MOT已缴印花税（30天内）"],["ck.mot_lodged","MOT lodged at Land Office","MOT difailkan di Pejabat Tanah","MOT已递交土地局"],["ck.registered","Transfer registered","Pindahmilik didaftarkan","过户已登记"],
+["ck.vacant","Vacant possession handed over","Milikan kosong diserahkan","已交付空屋"],["ck.utilities","Utilities transferred","Utiliti dipindahkan","水电已过户"],["ck.rpgt_filed","RPGT filed (within 60 days)","CKHT difailkan (dalam 60 hari)","已申报房产盈利税RPGT（60天内）"],
+["ck.holding","Holding deposit received","Deposit tempahan diterima","收到订金"],["ck.tenant_docs","Tenant documents checked","Dokumen penyewa disemak","租客文件已审核"],["ck.ta_drafted","Tenancy agreement drafted","Perjanjian sewa disediakan","租约已起草"],["ck.ta_signed","Tenancy agreement signed","Perjanjian sewa ditandatangani","租约已签"],["ck.deposits","Deposits paid (2+0.5+1 months)","Deposit dibayar (2+0.5+1 bulan)","押金已付（2+0.5+1个月）"],["ck.ta_stamped","Tenancy stamped on MyTax (within 30 days)","Sewa disetem di MyTax (dalam 30 hari)","租约已在MyTax缴印花税（30天内）"],["ck.inventory","Inventory list signed","Senarai inventori ditandatangani","物品清单已签"],["ck.keys","Keys & access handed over","Kunci & akses diserahkan","钥匙与门禁已交接"],["ck.utilities_r","Utilities transferred to tenant","Utiliti dipindahkan kepada penyewa","水电已过户给租客"],
+["cb.title","Co-broke","Co-broke","合作代理 (Co-broke)"],["cb.on","This deal is co-brokered with another agency","Urusan ini co-broke dengan agensi lain","本交易与其他公司合作代理"],["cb.agency","Other agency","Agensi lain","合作公司"],["cb.agent","Other agent","Ejen lain","合作经纪"],["cb.pct","Their share %","Bahagian mereka %","对方分成 %"],["cb.edit","Co-broke settings","Tetapan co-broke","合作代理设置"],["cb.hint","Their share is deducted from gross before the agent/company split.","Bahagian mereka ditolak daripada kasar sebelum pecahan ejen/syarikat.","对方分成先从总佣金扣除，再按经纪/公司分成。"],
+/* commission */
+["cm.title","Commission","Komisen","佣金"],["cm.gross","Gross commission","Komisen kasar","总佣金"],["cm.cobroke","Co-broke share","Bahagian co-broke","合作方分成"],["cm.net","Net commission","Komisen bersih","净佣金"],["cm.agent","Agent share","Bahagian ejen","经纪分成"],["cm.company","Company share","Bahagian syarikat","公司分成"],["cm.sst","SST","SST","SST"],["cm.invoice","Invoice total","Jumlah invois","发票总额"],["cm.netproceeds","Estimated net proceeds","Anggaran hasil bersih","预计净所得"],["cm.estimate","Estimate only, before legal fees, RPGT and loan redemption.","Anggaran sahaja, sebelum yuran guaman, CKHT dan penebusan pinjaman.","仅为估算，未含律师费、RPGT和贷款赎回。"],
+["comm.ledger","Commission ledger","Lejar komisen","佣金台账"],["comm.byagent","By agent","Mengikut ejen","按经纪统计"],
+/* kpis */
+["k.active_tx","Active deals","Urusan aktif","进行中交易"],["k.active_tx.s","{n} live listings","{n} senarai aktif","{n} 个在线房源"],["k.pipeline","Pipeline (company share)","Saluran (bahagian syarikat)","在谈佣金（公司份额）"],["k.pipeline.s","Not yet earned","Belum diperoleh","尚未赚取"],["k.outstanding","Outstanding invoices","Invois tertunggak","待收发票"],["k.outstanding.s","Earned, awaiting payment","Diperoleh, menunggu bayaran","已赚取，待付款"],["k.received","Commission received","Komisen diterima","已收佣金"],["k.received.s","Gross, all time","Kasar, keseluruhan","累计总额"],
+["k.monthly","Gross commission by month","Komisen kasar bulanan","月度总佣金"],["k.leadpipe","Lead pipeline","Saluran prospek","线索漏斗"],["k.pendingreview","{n} listing(s) waiting for review","{n} senarai menunggu semakan","{n} 个房源待审核"],
+["k.bysource","Leads by source","Prospek mengikut sumber","线索来源"],["k.conv","Conversion","Penukaran","转化率"],["k.conv.s","leads won","prospek berjaya","线索成交"],
+["k.gross","Gross commission","Komisen kasar","总佣金"],["k.coshare","Company share","Bahagian syarikat","公司分成"],["k.agentshare","Agent share","Bahagian ejen","经纪分成"],["k.forecast","Forecast (open deals)","Ramalan (urusan terbuka)","预测（进行中）"],["k.forecast.s","If all open deals close","Jika semua urusan terbuka selesai","若全部成交"],
+["k.myactive","My active deals","Urusan aktif saya","我的进行中交易"],["k.mylistings","Listings","Senarai","房源"],["k.myleads","New leads","Prospek baharu","新线索"],["k.myleads.s","Waiting for you","Menunggu anda","等你跟进"],["k.myearn","My earnings","Pendapatan saya","我的收入"],["k.myearn.s","{n} paid out","{n} dibayar","已发放 {n}"],["k.offers_ready","{n} accepted offer(s) ready to start a transaction","{n} tawaran diterima, sedia untuk transaksi","{n} 个已接受的报价可开始交易"],["k.agr_exp","Agreements expiring","Perjanjian hampir tamat","即将到期协议"],
+["k.pending_comm","Pending (open deals)","Menunggu (urusan terbuka)","待定（进行中）"],["k.earned_comm","Earned, not paid","Diperoleh, belum dibayar","已赚取未发放"],["k.paid_comm","Paid out","Dibayar","已发放"],
+["k.inbox","Lead inbox","Peti masuk","线索收件箱"],["k.qa","Awaiting QA","Menunggu semakan","待审核"],["k.live","Live listings","Senarai aktif","在线房源"],["k.live.s","{n} not published anywhere","{n} belum diterbit","{n} 个未发布"],["k.vw_week","Viewings this week","Tontonan minggu ini","本周看房"],["k.agent_load","Open leads per agent","Prospek terbuka setiap ejen","每位经纪的跟进线索"],
+["k.total_leads","Total leads","Jumlah prospek","线索总数"],["k.new_leads","New, uncontacted","Baharu, belum dihubungi","新线索待联系"],["k.cpl","Cost per lead","Kos setiap prospek","单条线索成本"],["k.cpl.s","Across all campaigns","Merentas semua kempen","全部活动平均"],["k.won","Won","Berjaya","成交"],["k.funnel","Funnel","Corong","漏斗"],["k.hot","Hot leads to qualify","Prospek panas untuk dilayakkan","待筛选高意向线索"],
+["ren.expiring","REN expiring","REN hampir tamat","REN即将到期"],["ren.yours_expired","Your REN has expired. Renew it before taking new listings.","REN anda telah tamat. Perbaharui sebelum menerima senarai baharu.","您的REN已过期，请续期后再接新房源。"],["ren.yours_soon","Your REN expires on {d}.","REN anda tamat pada {d}.","您的REN将于 {d} 到期。"],
+/* team, settings */
+["team.add","Add team member","Tambah ahli pasukan","添加成员"],["team.edit","Edit team member","Sunting ahli pasukan","编辑成员"],["team.deals","Deals closed","Urusan selesai","成交数"],["team.hint","REN must be tied to a registered firm. Split defaults come from Settings.","REN mesti dikaitkan dengan firma berdaftar. Pecahan lalai dari Tetapan.","REN须挂靠注册公司。分成默认值来自设置。"],
+["set.company","Company","Syarikat","公司"],["set.firmNo","Firm registration no.","No. pendaftaran firma","公司注册号"],["set.rates","Rates & splits","Kadar & pecahan","费率与分成"],["set.saleRate","Default sale commission %","Komisen jualan lalai %","默认销售佣金 %"],["set.rentMonths","Default rent commission (months)","Komisen sewa lalai (bulan)","默认租赁佣金（月）"],["set.cobroke","Default co-broke share %","Bahagian co-broke lalai %","默认合作分成 %"],["set.inhouse","In-house split %","Pecahan dalaman %","内部经纪分成 %"],["set.freelance","Freelance split %","Pecahan bebas %","自由经纪分成 %"],["set.sst","SST rate %","Kadar SST %","SST税率 %"],["set.sst.hint","Verify the prevailing SST rate on service tax before invoicing.","Sahkan kadar SST semasa sebelum mengeluarkan invois.","开票前请核实当前SST税率。"],
+/* leads */
+["lead.new","New lead","Prospek baharu","新线索"],["lead.sendlm","Send to listing manager","Hantar kepada pengurus senarai","转给房源经理"],["lead.assign","Assign agent","Tugaskan ejen","分配经纪"],["lead.lost","Mark lost","Tanda hilang","标记流失"],["lead.lostReason","Reason","Sebab","原因"],["lead.notes","Notes","Nota","备注"],["lead.addnote","Add a note…","Tambah nota…","添加备注…"],["lead.nonotes","No notes yet","Tiada nota","暂无备注"],["lead.matched","Matched listings","Senarai dipadankan","匹配房源"],["lead.matches","Suggested matches","Padanan dicadangkan","推荐匹配"],["lead.nomatch","No matching listing","Tiada padanan","无匹配房源"],
+["camp.new","New campaign","Kempen baharu","新建活动"],["camp.spend","Spend (RM)","Perbelanjaan (RM)","花费 (RM)"],["camp.cpa","Cost per win","Kos setiap kejayaan","单笔成交成本"],
+/* owner portal */
+["own.hello","Welcome, {n}","Selamat datang, {n}","欢迎，{n}"],["own.sign_agr","{n} agreement(s) waiting for your signature.","{n} perjanjian menunggu tandatangan anda.","{n} 份协议等待您签署。"],["own.pending_offers","{n} offer(s) waiting for your decision.","{n} tawaran menunggu keputusan anda.","{n} 个报价等待您决定。"],["own.missing_docs","{n} document(s) still missing.","{n} dokumen masih tiada.","还缺 {n} 份文件。"],["own.track","Track progress","Jejak kemajuan","查看进度"],
+/* timeline */
+["tl.created","Transaction created","Transaksi dicipta","交易已创建"],["tl.checked","Done: {item}","Selesai: {item}","完成：{item}"],["tl.unchecked","Reopened: {item}","Dibuka semula: {item}","重新打开：{item}"],["tl.stage","Moved to {stage}","Beralih ke {stage}","进入「{stage}」阶段"],["tl.completed","Deal completed","Urusan selesai","交易完成"],["tl.cancelled","Deal cancelled","Urusan dibatalkan","交易取消"],["tl.comm","Commission: {status}","Komisen: {status}","佣金：{status}"],
+/* notifications */
+["n.offer_new","New offer on {prop}. Please decide.","Tawaran baharu untuk {prop}. Sila putuskan.","{prop} 有新报价，请决定。"],["n.offer_new_agent","Offer sent for {prop}","Tawaran dihantar untuk {prop}","已为 {prop} 发送报价"],["n.offer_decided","Owner decision on {prop}: {status}","Keputusan pemilik untuk {prop}: {status}","业主对 {prop} 的决定：{status}"],
+["n.agr_sent","Listing agreement for {prop} is ready to sign","Perjanjian untuk {prop} sedia ditandatangani","{prop} 的委托协议待签署"],["n.agr_signed","Owner signed the agreement for {prop}","Pemilik menandatangani perjanjian {prop}","业主已签署 {prop} 的协议"],
+["n.lead_lm","New lead from Leads Manager: {name}","Prospek baharu daripada Pengurus Prospek: {name}","线索经理转来新线索：{name}"],["n.lead_agent","New lead assigned to you: {name}","Prospek baharu ditugaskan: {name}","分配给您的新线索：{name}"],
+["n.listing_submitted","{prop} submitted for review","{prop} dihantar untuk semakan","{prop} 已提交审核"],["n.listing_live","{prop} is now live","{prop} kini aktif","{prop} 已上线"],["n.listing_returned","{prop} was returned for fixes","{prop} dipulangkan untuk pembetulan","{prop} 被退回修改"],
+["n.tx_started","Transaction started for {prop}","Transaksi bermula untuk {prop}","{prop} 的交易已开始"],["n.tx_stage","{prop} moved to {stage}","{prop} beralih ke {stage}","{prop} 进入「{stage}」"],["n.tx_done","Congratulations! {prop} is complete","Tahniah! {prop} selesai","恭喜！{prop} 已完成"],["n.tx_done_admin","Deal completed: {prop}. Commission is now earned.","Urusan selesai: {prop}. Komisen diperoleh.","交易完成：{prop}。佣金已赚取。"],["n.comm_paid","Commission paid for {prop}: {amt}","Komisen dibayar untuk {prop}: {amt}","{prop} 佣金已发放：{amt}"],
+["n.viewing","Viewing for {prop} on {date}","Tontonan {prop} pada {date}","{prop} 看房：{date}"],["n.viewing_done","Viewing completed for {prop}","Tontonan {prop} selesai","{prop} 看房已完成"],["n.doc_uploaded","Owner uploaded a document for {prop}","Pemilik memuat naik dokumen untuk {prop}","业主为 {prop} 上传了文件"]
+];
+(function(){_R.forEach(r=>{I18N.en[r[0]]=r[1];I18N.ms[r[0]]=r[2];I18N.zh[r[0]]=r[3]})})();
+
+/* ===================== shell, login, notifications ===================== */
+const NAV={
+ admin:[['dash','◧'],['tx','⇄'],['props','▤'],['team','☖'],['owners','◔'],['leads','◎'],['comm','৳'],['settings','⚙']],
+ agent:[['dash','◧'],['owners','◔'],['props','▤'],['leads','◎'],['viewings','◷'],['offers','✎'],['tx','⇄'],['comm','৳']],
+ owner:[['dash','◧'],['props','▤'],['offers','✎'],['tx','⇄'],['docs','▣']],
+ listing:[['dash','◧'],['inbox','◎'],['qa','✓'],['viewings','◷']],
+ leads:[['dash','◧'],['leads','◎'],['campaigns','✦']]
+};
+const PAGES={admin:{},agent:{},owner:{},listing:{},leads:{}};
+const UI={f:{}};
+const F=(g,k)=>(UI.f[g]&&UI.f[g][k])||'';
+const ROLE_ORDER=['admin','agent','owner','listing','leads'];
+
+function navCount(role,page){
+  const u=me();
+  if(role==='owner'&&page==='offers')return DB.offers.filter(o=>o.status==='Pending Owner'&&P(o.propertyId)&&P(o.propertyId).ownerId===u.id).length;
+  if(role==='listing'&&page==='inbox')return DB.leads.filter(l=>l.stage==='With Listing Mgr').length;
+  if(role==='listing'&&page==='qa')return DB.properties.filter(p=>p.status==='Pending Review').length;
+  if(role==='agent'&&page==='leads')return DB.leads.filter(l=>l.agentId===u.id&&l.stage==='With Agent').length;
+  if(role==='agent'&&page==='offers')return DB.offers.filter(o=>o.agentId===u.id&&['Accepted','Countered'].includes(o.status)&&!o.txId).length;
+  return 0;
+}
+
+function render(){
+  const ae=document.activeElement;
+  const aid=ae&&ae.id,ss=ae&&ae.selectionStart,se=ae&&ae.selectionEnd;
+  const u=DB.session.userId&&U(DB.session.userId);
+  document.documentElement.lang=curLang()==='zh'?'zh-CN':(curLang()==='ms'?'ms':'en');
+  $('app').innerHTML=u?shell(u):loginView();
+  document.title=APP_NAME+(u?' · '+t('role.'+u.role):'');
+  if(aid){const n=$(aid);if(n&&n!==ae){n.focus();try{if(ss!=null)n.setSelectionRange(ss,se)}catch(e){}}}
+}
+
+function langSwitch(){
+  return '<div class="lang">'+Object.keys(LANGS).map(k=>'<button class="'+(curLang()===k?'on':'')+'" data-act="lang" data-id="'+k+'">'+LANGS[k]+'</button>').join('')+'</div>';
+}
+
+function loginView(){
+  const desc={admin:'role.admin.d',agent:'role.agent.d',owner:'role.owner.d',listing:'role.listing.d',leads:'role.leads.d'};
+  return '<div class="lg"><div class="in">'+
+   '<div class="row"><div class="brand" style="padding:0"><div class="mk">H</div><div><b>'+APP_NAME+'</b><span>'+esc(DB.company.name)+'</span></div></div><span class="sp"></span>'+langSwitch()+'</div>'+
+   '<h1>'+t('login.title')+'</h1><p class="sub">'+t('login.sub')+'</p>'+
+   '<div class="rg">'+ROLE_ORDER.map(r=>'<div class="rc"><h3>'+t('role.'+r)+'</h3><p>'+t(desc[r])+'</p>'+byRole(r).map(u=>'<button class="ub" data-act="login" data-id="'+u.id+'">'+esc(u.name)+'<span>'+(u.agentType?t('at.'+u.agentType)+' · ':'')+esc(u.email||'')+'</span></button>').join('')+'</div>').join('')+'</div>'+
+   '<p class="small" style="margin-top:22px;color:#8FB0AC">'+t('login.demo')+' <a href="#" data-act="reset" style="text-decoration:underline">'+t('login.reset')+'</a></p>'+
+  '</div></div>';
+}
+
+function shell(u){
+  const role=u.role,page=PAGES[role][DB.session.page]?DB.session.page:'dash';
+  const unread=DB.notifications.filter(n=>n.userId===u.id&&!n.read).length;
+  let body;
+  try{body=PAGES[role][page]()}catch(e){console.error(e);body='<div class="card"><h3>'+t('err.render')+'</h3><pre class="small">'+esc(e&&e.stack||e)+'</pre></div>'}
+  const nav=NAV[role].map(n=>{const c=navCount(role,n[0]);return '<div class="nv'+(n[0]===page?' on':'')+'" data-act="go" data-id="'+n[0]+'"><i>'+n[1]+'</i>'+t('nav.'+n[0])+(c?'<span class="cnt">'+c+'</span>':'')+'</div>'}).join('');
+  return '<div class="shell"><aside class="sb" id="sb"><div class="brand"><div class="mk">H</div><div><b>'+APP_NAME+'</b><span>'+t('tagline')+'</span></div></div>'+
+   '<div class="rolebar">'+t('role.'+role)+'</div><nav class="nav">'+nav+'</nav>'+
+   '<div class="sbf"><div class="uc"><div class="av">'+esc(initials(u.name))+'</div><div><b>'+esc(u.name)+'</b><span>'+(u.agentType?t('at.'+u.agentType):t('role.'+role))+'</span></div></div>'+
+   '<button class="btn ghost" style="color:#C3D6D3;width:100%;margin-top:6px" data-act="logout">⎋ '+t('logout')+'</button></div></aside>'+
+   '<div class="main"><header class="top"><button class="btn sm burger" data-act="burger">☰</button><h1>'+t('nav.'+page)+'</h1><span class="sp"></span>'+langSwitch()+
+   '<button class="btn sm bell" data-act="notifs">🔔'+(unread?'<span class="dot">'+unread+'</span>':'')+'</button></header>'+
+   '<main class="view">'+body+'</main></div></div>';
+}
+
+function openNotifs(){
+  const u=me();
+  const list=DB.notifications.filter(n=>n.userId===u.id).slice(0,30);
+  openModal(mHead('🔔 '+t('notif.title'))+
+   (list.map(n=>'<div class="note" style="'+(n.read?'':'border-left:3px solid var(--amber)')+'">'+esc(t(n.k,n.v))+'<small>'+fmtDT(n.at)+'</small></div>').join('')||'<div class="empty">'+t('notif.none')+'</div>')+
+   '<div class="mf"><button class="btn" data-act="close">'+t('close')+'</button></div>');
+  list.forEach(n=>n.read=true);save();
+  const b=document.querySelector('.bell .dot');if(b)b.remove();
+}
+
+/* ===================== shared components & modals ===================== */
+const role=()=>me().role;
+const TIMELINES=['Immediate','1-3 months','3+ months'];
+const INTENTS=['buy','rent','sell','landlord'];
+
+function stepper(tx){
+  const st=TPL[tx.type],closed=tx.status==='Completed';
+  return '<div class="track">'+st.map((s,i)=>{const c=closed||i<tx.stage?'done':(i===tx.stage&&tx.status==='In Progress'?'cur':'');return '<div class="step '+c+'"><span class="stamp">'+(c==='done'?'✓':i+1)+'</span><label>'+t('stg.'+s.stage)+'</label></div>'}).join('')+'</div>';
+}
+function miniBar(tx){
+  const st=TPL[tx.type],closed=tx.status==='Completed';
+  return '<div class="mini">'+st.map((s,i)=>'<i class="'+(closed||i<tx.stage?'d':(i===tx.stage?'c':''))+'"></i>').join('')+'</div>';
+}
+function propCard(p){
+  const img=p.images&&p.images[0];
+  return '<div class="pc" data-act="prop" data-id="'+p.id+'"><div class="pa"'+(img?' style="background-image:url(\''+img+'\')"':'')+'>'+(img?'':(ICON[p.ptype]||'🏠'))+'<span class="tag">'+psBadge(p)+'</span><span class="pp">'+t('pur.'+p.purpose)+'</span></div><div class="pb"><div class="pr">'+rm(p.price)+(p.purpose==='rent'?'<small class="muted" style="font-size:11px">'+t('perMonth')+'</small>':'')+'</div><div class="pt">'+esc(p.title)+'</div><div class="pl">'+esc(p.city)+', '+esc(p.state)+'</div><div class="ps"><span>'+p.beds+' '+t('bed')+'</span><span>'+p.baths+' '+t('bath')+'</span><span>'+p.sqft+' sqft</span></div></div></div>';
+}
+const propGrid=list=>'<div class="pg">'+(list.map(propCard).join('')||'<div class="empty" style="grid-column:1/-1">'+t('empty')+'</div>')+'</div>';
+
+/* ---------- property form ---------- */
+let _photos=[];
+function handlePhotos(el){
+  const files=[...el.files].slice(0,4);_photos=[];let n=0;if(!files.length)return;
+  files.forEach((f,i)=>{const r=new FileReader();r.onload=e=>{const im=new Image();im.onload=()=>{
+    const M=640;let w=im.width,h=im.height;if(w>M||h>M){const s=M/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+    _photos[i]=c.toDataURL('image/jpeg',.6);if(++n===files.length)photoPrev()};im.src=e.target.result};r.readAsDataURL(f)});
+}
+function photoPrev(){const e=$('pf_prev');if(e)e.innerHTML=_photos.filter(Boolean).map(s=>'<img src="'+s+'" style="width:70px;height:56px;object-fit:cover;border-radius:6px;margin-right:6px">').join('')}
+function propFields(p){
+  p=p||{};
+  return '<div class="f2">'+fld(t('f.title'),inp('pf_title',p.title))+fld(t('f.purpose'),sel('pf_purpose',[['sale',t('pur.sale')],['rent',t('pur.rent')]],p.purpose||'sale'))+'</div>'+
+  '<div class="f3">'+fld(t('f.ptype'),sel('pf_ptype',PTYPES.map(x=>[x,tt('pt',x)]),p.ptype||'Condo'))+fld(t('f.titleType'),sel('pf_titleType',[['Strata',t('tt.Strata')],['Individual',t('tt.Individual')]],p.titleType||'Strata'))+fld(t('f.tenure'),sel('pf_tenure',[['Freehold',t('tn.Freehold')],['Leasehold',t('tn.Leasehold')]],p.tenure||'Freehold'))+'</div>'+
+  fld(t('f.address'),inp('pf_address',p.address))+
+  '<div class="f2">'+fld(t('f.city'),inp('pf_city',p.city))+fld(t('f.state'),sel('pf_state',STATES,p.state||'Kuala Lumpur'))+'</div>'+
+  '<div class="f3">'+fld(t('f.price'),inp('pf_price',p.price||'','number'))+fld(t('f.sqft'),inp('pf_sqft',p.sqft||'','number'))+fld(t('f.furnished'),sel('pf_furnished',[['Unfurnished',t('fu.Unfurnished')],['Partially',t('fu.Partially')],['Fully',t('fu.Fully')]],p.furnished||'Partially'))+'</div>'+
+  '<div class="f3">'+fld(t('f.beds'),inp('pf_beds',p.beds==null?3:p.beds,'number'))+fld(t('f.baths'),inp('pf_baths',p.baths==null?2:p.baths,'number'))+'<div class="fld"><label>&nbsp;</label><div class="chk"><input type="checkbox" id="pf_loan"'+(p.hasLoan?' checked':'')+'><span>'+t('f.hasLoan')+'</span></div></div></div>'+
+  fld(t('f.desc'),'<textarea id="pf_desc" rows="3">'+esc(p.desc||'')+'</textarea>')+
+  fld(t('f.photos'),'<input type="file" id="pf_files" accept="image/*" multiple data-chg="photos"><div class="hint">'+t('f.photos.hint')+'</div><div id="pf_prev" style="margin-top:6px"></div>');
+}
+function readProp(){
+  return {title:val('pf_title'),purpose:val('pf_purpose'),ptype:val('pf_ptype'),titleType:val('pf_titleType'),tenure:val('pf_tenure'),address:val('pf_address'),city:val('pf_city'),state:val('pf_state'),price:num('pf_price'),sqft:num('pf_sqft'),beds:num('pf_beds'),baths:num('pf_baths'),furnished:val('pf_furnished'),hasLoan:$('pf_loan').checked,desc:val('pf_desc'),images:_photos.filter(Boolean)};
+}
+function propValid(pd){return pd.title&&pd.city&&pd.price>0&&pd.sqft>0}
+
+/* ---------- owner onboarding (owner + property + listing agreement) ---------- */
+function openOnboard(ownerId){
+  _photos=[];const u=me();
+  const owners=byRole('owner');
+  const ownerBlock=ownerId?('<div class="alert info">◔ '+esc(nameOf(ownerId))+'</div><input type="hidden" id="ob_owner" value="'+ownerId+'">'):
+    fld(t('ob.existing'),sel('ob_owner',[['',t('ob.new')]].concat(owners.map(o=>[o.id,o.name])),''))+
+    '<div class="f2">'+fld(t('f.name'),inp('of_name'))+fld(t('f.ic'),inp('of_ic'))+'</div><div class="f3">'+fld(t('f.phone'),inp('of_phone'))+fld(t('f.email'),inp('of_email','','email'))+fld(t('f.nationality'),sel('of_nat',[['Malaysian',t('nat.Malaysian')],['PR',t('nat.PR')],['Foreigner',t('nat.Foreigner')]],'Malaysian'))+'</div>'+
+    '<div class="f2">'+fld(t('f.ownerType'),sel('of_type',[['Individual',t('ot.Individual')],['Company',t('ot.Company')]],'Individual'))+fld(t('f.address'),inp('of_addr'))+'</div><div class="hint">'+t('ob.ignored')+'</div>';
+  const agentSel=u.role==='admin'?fld(t('f.agent'),sel('ob_agent',byRole('agent').map(a=>[a.id,a.name]),'')):'';
+  openModal(mHead(t('ob.title'))+
+   '<div class="fs" style="margin-top:0;border:0;padding:0">1 · '+t('ob.s1')+'</div>'+ownerBlock+agentSel+
+   '<div class="fs">2 · '+t('ob.s2')+'</div>'+propFields()+
+   '<div class="fs">3 · '+t('ob.s3')+'</div>'+
+   '<div class="f3">'+fld(t('f.agrType'),sel('ag_type',[['exclusive',t('agt.exclusive')],['open',t('agt.open')]],'exclusive'))+fld(t('f.start'),inp('ag_start',nowISO().slice(0,10),'date'))+fld(t('f.duration'),sel('ag_months',[[3,'3 '+t('months')],[6,'6 '+t('months')],[12,'12 '+t('months')]],6))+'</div>'+
+   '<div class="f2">'+fld(t('f.saleRate'),inp('ag_sale',DB.company.defaultSaleRate,'number'))+fld(t('f.rentMonths'),inp('ag_rent',DB.company.defaultRentMonths,'number'))+'</div>'+
+   '<div class="hint">'+t('ob.cap')+'</div><div class="chk mt"><input type="checkbox" id="ag_send" checked><span>'+t('ob.send')+'</span></div>'+
+   '<div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn pri" data-act="save-onboard">'+t('ob.save')+'</button></div>',true);
+}
+function agreementInput(){
+  return {type:val('ag_type'),start:val('ag_start'),months:num('ag_months')||6,saleRate:num('ag_sale'),rentMonths:num('ag_rent')};
+}
+function makeAgreement(p,a,send){
+  const start=a.start?new Date(a.start).toISOString():nowISO();
+  const ag={id:uid('agr'),propertyId:p.id,ownerId:p.ownerId,agentId:p.agentId,type:a.type,start,end:addDays(start,Math.round(a.months*30.4)),saleRate:p.purpose==='sale'?a.saleRate:null,rentMonths:p.purpose==='rent'?a.rentMonths:null,status:send?'Sent':'Draft',signedAt:null};
+  DB.agreements.push(ag);
+  if(send)notify(p.ownerId,'n.agr_sent',{prop:p.title});
+  return ag;
+}
+function saveOnboard(){
+  const u=me(),agentId=u.role==='agent'?u.id:val('ob_agent');
+  let ownerId=val('ob_owner');
+  if(!ownerId&&!val('of_name'))return toast(t('err.owner_name'));
+  const pd=readProp();if(!propValid(pd))return toast(t('err.prop_req'));
+  const a=agreementInput();
+  if(pd.purpose==='sale'&&(a.saleRate<=0||a.saleRate>3))return toast(t('err.rate_cap'));
+  if(pd.purpose==='rent'&&a.rentMonths<=0)return toast(t('err.rate_cap'));
+  if(!ownerId){
+    const o={id:uid('u'),role:'owner',name:val('of_name'),ic:val('of_ic'),ownerType:val('of_type'),nationality:val('of_nat'),phone:val('of_phone'),email:val('of_email'),address:val('of_addr')};
+    DB.users.push(o);ownerId=o.id;
+  }
+  const p=Object.assign({id:uid('p'),ownerId,agentId,status:'Draft',channels:{website:false,iproperty:false,propertyguru:false,mudah:false,facebook:false},qaNote:'',docs:{},createdAt:nowISO()},pd);
+  DB.properties.push(p);makeAgreement(p,a,$('ag_send').checked);
+  save();closeModal();render();toast(t('ok.onboarded'));
+}
+function openPropEdit(id){
+  const p=P(id);_photos=(p.images||[]).slice();
+  openModal(mHead(t('prop.edit'))+propFields(p)+'<div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn pri" data-act="save-prop" data-id="'+id+'">'+t('save')+'</button></div>',true);
+  photoPrev();
+}
+function savePropEdit(id){
+  const pd=readProp();if(!propValid(pd))return toast(t('err.prop_req'));
+  Object.assign(P(id),pd);save();closeModal();render();toast(t('ok.saved'));
+}
+
+/* ---------- agreement ---------- */
+function openAgreement(pid){
+  const p=P(pid);
+  openModal(mHead(t('agr.new')+' · '+esc(p.title))+
+   '<div class="f3">'+fld(t('f.agrType'),sel('ag_type',[['exclusive',t('agt.exclusive')],['open',t('agt.open')]],'exclusive'))+fld(t('f.start'),inp('ag_start',nowISO().slice(0,10),'date'))+fld(t('f.duration'),sel('ag_months',[[3,'3 '+t('months')],[6,'6 '+t('months')],[12,'12 '+t('months')]],6))+'</div>'+
+   (p.purpose==='sale'?fld(t('f.saleRate'),inp('ag_sale',DB.company.defaultSaleRate,'number')):fld(t('f.rentMonths'),inp('ag_rent',DB.company.defaultRentMonths,'number')))+
+   '<div class="hint">'+t('ob.cap')+'</div><div class="chk mt"><input type="checkbox" id="ag_send" checked><span>'+t('ob.send')+'</span></div>'+
+   '<div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn pri" data-act="save-agr" data-id="'+pid+'">'+t('save')+'</button></div>');
+}
+function saveAgreement(pid){
+  const p=P(pid),a=agreementInput();
+  if(p.purpose==='sale'&&(a.saleRate<=0||a.saleRate>3))return toast(t('err.rate_cap'));
+  if(p.purpose==='rent'&&a.rentMonths<=0)return toast(t('err.rate_cap'));
+  DB.agreements=DB.agreements.filter(x=>x.propertyId!==pid);
+  makeAgreement(p,a,$('ag_send').checked);save();closeModal();render();openProp(pid);
+}
+
+/* ---------- property detail ---------- */
+function openProp(id){
+  const p=P(id),r=role(),u=me(),agr=agrOf(id),own=U(p.ownerId),ag=U(p.agentId);
+  const staff=r==='admin'||r==='agent'||r==='listing';
+  const canEdit=(r==='admin'||(r==='agent'&&p.agentId===u.id))&&['Draft','Active','Pending Review'].includes(p.status);
+  const offers=DB.offers.filter(o=>o.propertyId===id);
+  const vws=DB.viewings.filter(v=>v.propertyId===id).sort((a,b)=>new Date(b.at)-new Date(a.at));
+  const docs=docsFor(p);
+  const agrHtml=agr?
+    '<dl class="kv"><dt>'+t('f.status')+'</dt><dd>'+badge(tt('as',agr.status),agr.status==='Signed'?'moss':agr.status==='Sent'?'amber':'slate')+'</dd><dt>'+t('f.agrType')+'</dt><dd>'+t('agt.'+agr.type)+'</dd><dt>'+t('f.period')+'</dt><dd>'+fmtD(agr.start)+' → '+fmtD(agr.end)+(daysTo(agr.end)<30&&daysTo(agr.end)>=0?' '+badge(t('expiring'),'amber'):daysTo(agr.end)<0?' '+badge(t('expired'),'coral'):'')+'</dd><dt>'+t('f.commission')+'</dt><dd>'+(agr.saleRate!=null?agr.saleRate+'%':agr.rentMonths+' '+t('months.rent'))+'</dd></dl>'+
+    (agr.status==='Sent'&&r==='owner'?'<button class="btn pri mt" data-act="sign-agr" data-id="'+agr.id+'">✍ '+t('agr.sign')+'</button>':'')+
+    (agr.status==='Draft'&&(r==='agent'||r==='admin')?'<button class="btn pri mt" data-act="send-agr" data-id="'+agr.id+'">'+t('agr.send')+'</button>':'')
+    :'<div class="alert warn">'+t('agr.none')+'</div>'+((r==='agent'||r==='admin')?'<button class="btn pri" data-act="new-agr" data-id="'+id+'">+ '+t('agr.new')+'</button>':'');
+  const docHtml='<ul class="cl">'+docs.map(k=>{
+    const d=p.docs[k];
+    const st=d?d.status:'Missing';
+    return '<li class="'+(st==='Verified'?'dn':'')+'"><span>'+t('doc.'+k)+'</span><span class="sp"></span>'+badge(tt('ds',st),st==='Verified'?'moss':st==='Uploaded'?'amber':'slate')+
+     (d?'<small class="muted">'+esc(d.name)+'</small>':'')+
+     (r==='owner'&&st!=='Verified'?'<label class="btn sm">'+t('doc.upload')+'<input type="file" style="display:none" data-chg="doc" data-pid="'+id+'" data-key="'+k+'"></label>':'')+
+     (staff&&st==='Uploaded'?'<button class="btn sm" data-act="verify-doc" data-id="'+id+'" data-key="'+k+'">'+t('doc.verify')+'</button>':'')+'</li>'}).join('')+'</ul>';
+  const offHtml=offers.length?tbl([t('f.party'),t('f.amount'),t('f.status')],offers.map(o=>'<tr><td>'+esc(o.party)+'</td><td class="mono">'+rm(o.amount)+(o.counter?' → '+rm(o.counter):'')+'</td><td>'+badge(tt('os',o.status),o.status==='Accepted'?'moss':o.status==='Rejected'?'slate':'amber')+'</td></tr>')):'<div class="hint">'+t('empty')+'</div>';
+  const vwHtml=vws.length?vws.map(v=>'<div class="note">'+fmtDT(v.at)+' · '+badge(tt('vs',v.status),v.status==='Completed'?'moss':v.status==='Cancelled'?'slate':'teal')+(v.feedback?'<small>'+esc(v.feedback)+'</small>':'')+'</div>').join(''):'<div class="hint">'+t('empty')+'</div>';
+  const chans=CHANNELS.filter(c=>p.channels&&p.channels[c]).map(c=>badge(t('ch.'+c),'teal')).join(' ')||'<span class="hint">'+t('ch.none')+'</span>';
+  const acts=[];
+  if(canEdit)acts.push('<button class="btn" data-act="edit-prop" data-id="'+id+'">✎ '+t('edit')+'</button>');
+  if(canEdit&&p.status==='Draft')acts.push('<button class="btn pri" data-act="submit-prop" data-id="'+id+'">'+t('prop.submit')+'</button>');
+  if((r==='agent'||r==='admin')&&p.status==='Active'){acts.push('<button class="btn" data-act="new-offer" data-id="'+id+'">+ '+t('offer.new')+'</button>');acts.push('<button class="btn" data-act="new-viewing" data-id="'+id+'">◷ '+t('viewing.new')+'</button>')}
+  if(r==='listing'&&p.status==='Pending Review')acts.push('<button class="btn pri" data-act="review" data-id="'+id+'">'+t('qa.review')+'</button>');
+  if(canEdit&&p.status==='Active')acts.push('<button class="btn warn" data-act="withdraw" data-id="'+id+'">'+t('prop.withdraw')+'</button>');
+  openModal(mHead(esc(p.title))+
+   '<div class="row mb">'+psBadge(p)+badge(t('pur.'+p.purpose),'slate')+'<span class="mono" style="font-weight:700">'+rm(p.price)+(p.purpose==='rent'?t('perMonth'):'')+'</span></div>'+
+   (p.qaNote&&p.status==='Draft'?'<div class="alert bad">⚠ '+t('qa.returned')+': '+esc(p.qaNote)+'</div>':'')+
+   '<div class="split"><div>'+
+    ((p.images||[]).length?'<div class="mb">'+p.images.map(s=>'<img src="'+s+'" style="width:90px;height:68px;object-fit:cover;border-radius:8px;margin-right:6px">').join('')+'</div>':'')+
+    '<dl class="kv"><dt>'+t('f.ptype')+'</dt><dd>'+tt('pt',p.ptype)+' · '+t('tt.'+p.titleType)+' · '+t('tn.'+p.tenure)+'</dd><dt>'+t('f.address')+'</dt><dd>'+esc(p.address)+', '+esc(p.city)+', '+esc(p.state)+'</dd><dt>'+t('f.specs')+'</dt><dd>'+p.beds+' '+t('bed')+' · '+p.baths+' '+t('bath')+' · '+p.sqft+' sqft · '+t('fu.'+p.furnished)+'</dd><dt>'+t('f.owner')+'</dt><dd>'+esc(own?own.name:'—')+'</dd><dt>'+t('f.agent')+'</dt><dd>'+esc(ag?ag.name:'—')+(r==='admin'?' <select data-chg="reassign" data-id="'+id+'" style="margin-left:6px">'+byRole('agent').map(a=>'<option value="'+a.id+'"'+(a.id===p.agentId?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>':'')+'</dd><dt>'+t('f.channels')+'</dt><dd>'+chans+'</dd></dl>'+
+    '<p class="mt small muted">'+esc(p.desc)+'</p>'+
+    '<div class="fs">'+t('agr.title')+'</div>'+agrHtml+
+    '<div class="fs">'+t('doc.title')+'</div>'+docHtml+
+   '</div><div><h3>'+t('nav.offers')+'</h3>'+offHtml+'<h3 class="mt">'+t('nav.viewings')+'</h3>'+vwHtml+'</div></div>'+
+   '<div class="mf">'+acts.join('')+'<button class="btn" data-act="close">'+t('close')+'</button></div>',true);
+}
+
+/* ---------- listing manager review ---------- */
+function openReview(id){
+  const p=P(id),checks=propChecks(p),hardFail=checks.some(c=>!c.ok&&!c.soft);
+  openModal(mHead(t('qa.review')+' · '+esc(p.title))+
+   '<ul class="cl">'+checks.map(c=>'<li class="'+(c.ok?'dn':'')+'"><span>'+(c.ok?'✓':(c.soft?'!':'✕'))+'</span><span>'+t(c.k)+'</span><span class="sp"></span>'+(c.ok?'':badge(c.soft?t('qa.warn'):t('qa.fail'),c.soft?'amber':'coral'))+'</li>').join('')+'</ul>'+
+   '<div class="fs">'+t('f.channels')+'</div><div class="row">'+CHANNELS.map(c=>'<label class="chk"><input type="checkbox" id="rc_'+c+'"'+(c==='website'?' checked':'')+'>'+t('ch.'+c)+'</label>').join('')+'</div>'+
+   fld(t('qa.note'),'<textarea id="rv_note" rows="2"></textarea>','mt')+(hardFail?'<div class="alert warn">'+t('qa.cannot')+'</div>':'')+
+   '<div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn warn" data-act="return-prop" data-id="'+id+'">'+t('qa.return')+'</button><button class="btn pri" data-act="approve-prop" data-id="'+id+'"'+(hardFail?' disabled':'')+'>'+t('qa.approve')+'</button></div>');
+}
+
+/* ---------- offers ---------- */
+function openOfferForm(pid,leadId){
+  const u=me();
+  const props=DB.properties.filter(p=>p.status==='Active'&&(u.role==='admin'||p.agentId===u.id));
+  if(!props.length)return toast(t('err.no_active'));
+  const cur=pid||props[0].id;
+  openModal(mHead(t('offer.new'))+
+   fld(t('f.property'),sel('of_prop',props.map(p=>[p.id,p.title+' · '+rm(p.price)]),cur))+
+   '<div class="f2">'+fld(t('f.party'),inp('of_party',leadId&&L(leadId)?L(leadId).name:''))+fld(t('f.phone'),inp('of_pphone',leadId&&L(leadId)?L(leadId).phone:''))+'</div>'+
+   '<div class="f2">'+fld(t('f.amount'),inp('of_amount','','number'))+fld(t('f.tenureMonths'),inp('of_tenure',12,'number'))+'</div>'+
+   fld(t('f.notes'),'<textarea id="of_notes" rows="2"></textarea>')+
+   '<div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn pri" data-act="save-offer" data-lead="'+(leadId||'')+'">'+t('offer.send')+'</button></div>');
+}
+function saveOffer(leadId){
+  const p=P(val('of_prop')),amt=num('of_amount');
+  if(!val('of_party')||amt<=0)return toast(t('err.offer_req'));
+  const o={id:uid('o'),propertyId:p.id,type:p.purpose,party:val('of_party'),phone:val('of_pphone'),amount:amt,counter:0,tenure:num('of_tenure')||12,status:'Pending Owner',createdAt:nowISO(),notes:val('of_notes'),leadId:leadId||null,agentId:p.agentId};
+  DB.offers.push(o);
+  if(leadId&&L(leadId)){L(leadId).stage='Offer';L(leadId).updatedAt=nowISO()}
+  notify(p.ownerId,'n.offer_new',{prop:p.title});
+  save();closeModal();render();toast(t('ok.offer_sent'));
+}
+function decideOffer(id,decision,counter){
+  const o=OF(id),p=P(o.propertyId);
+  if(decision==='accept'){o.status='Accepted';if(p.status==='Active')p.status='Under Offer'}
+  if(decision==='reject')o.status='Rejected';
+  if(decision==='counter'){o.status='Countered';o.counter=counter}
+  notify(o.agentId,'n.offer_decided',{prop:p.title,status:'@os.'+o.status});
+  save();
+}
+function openCounter(id){
+  const o=OF(id);
+  openModal(mHead(t('offer.counter'))+'<p class="mb">'+esc(ptitle(o.propertyId))+' · '+t('offer.theirs')+': <b class="mono">'+rm(o.amount)+'</b></p>'+fld(t('offer.yourcounter'),inp('ct_amt',o.amount,'number'))+
+   '<div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn pri" data-act="save-counter" data-id="'+id+'">'+t('offer.sendcounter')+'</button></div>');
+}
+function openStartTx(offerId){
+  const o=OF(offerId),p=P(o.propertyId),sale=o.type==='sale';
+  openModal(mHead(t('tx.start')+' · '+esc(p.title))+
+   '<p class="mb">'+esc(o.party)+' · <b class="mono">'+rm(o.amount)+'</b></p>'+
+   (sale?'<div class="chk mb"><input type="checkbox" id="st_loan"><span>'+t('tx.loan')+'</span></div><div class="chk mb"><input type="checkbox" id="st_foreign"><span>'+t('tx.foreign')+'</span></div>':fld(t('f.tenureMonths'),inp('st_tenure',o.tenure||12,'number')))+
+   (p.hasLoan?'<div class="alert info">'+t('tx.propLoan')+'</div>':'')+
+   '<div class="fs">'+t('cb.title')+'</div><div class="chk mb"><input type="checkbox" id="st_co"><span>'+t('cb.on')+'</span></div>'+
+   '<div class="f3">'+fld(t('cb.agency'),inp('st_coag'))+fld(t('cb.agent'),inp('st_coagent'))+fld(t('cb.pct'),inp('st_copct',DB.company.coBrokePct,'number'))+'</div>'+
+   '<div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn pri" data-act="save-starttx" data-id="'+offerId+'">'+t('tx.create')+'</button></div>');
+}
+function createTx(offerId){
+  const o=OF(offerId),p=P(o.propertyId),sale=o.type==='sale',price=o.status==='Countered'&&o.counter?o.counter:o.amount;
+  const co=$('st_co').checked?{on:true,agency:val('st_coag'),agent:val('st_coagent'),pct:Math.min(99,Math.max(1,num('st_copct')))}:{on:false,agency:'',agent:'',pct:0};
+  const tx={id:uid('tx'),type:o.type,propertyId:p.id,ownerId:p.ownerId,agentId:o.agentId,party:o.party,partyPhone:o.phone,price,tenureMonths:sale?0:(num('st_tenure')||o.tenure||12),loan:sale&&$('st_loan').checked,foreign:sale&&$('st_foreign').checked,coBroke:co,stage:0,status:'In Progress',createdAt:nowISO(),leadId:o.leadId||null,offerId:o.id,checklist:[],timeline:[]};
+  tx.checklist=buildChecklist(tx.type,{loan:tx.loan,propLoan:p.hasLoan,foreign:tx.foreign});
+  tlAdd(tx,'tl.created');DB.transactions.push(tx);refreshComm(tx);tx.comm.status='Pending';
+  o.txId=tx.id;p.status='Under Offer';
+  notify(p.ownerId,'n.tx_started',{prop:p.title});
+  save();closeModal();render();openTx(tx.id);
+}
+
+/* ---------- transaction detail ---------- */
+function commBox(tx,r){
+  const c=tx.comm,rate=tx.type==='sale'?tx.rateUsed+'%':tx.rateUsed+' '+t('months.rent');
+  const row=(l,v,b)=>'<dt>'+l+'</dt><dd class="mono"'+(b?' style="color:var(--teal)"':'')+'>'+v+'</dd>';
+  let h='<dl class="kv">'+row(t('cm.gross')+' ('+rate+')',rm2(c.gross));
+  if(r==='owner'){
+    h+=row(t('cm.sst')+' ('+DB.company.sstPct+'%)',rm2(c.sst))+row(t('cm.invoice'),rm2(c.invoice),true);
+    if(tx.type==='sale')h+=row(t('cm.netproceeds'),rm2(tx.price-c.invoice),true);
+    h+='</dl>'+(tx.type==='sale'?'<div class="hint">'+t('cm.estimate')+'</div>':'');
+    return h;
+  }
+  if(c.coPct)h+=row(t('cm.cobroke')+' ('+c.coPct+'% · '+esc(tx.coBroke.agency||'—')+')','− '+rm2(c.coAmt));
+  h+=row(t('cm.net'),rm2(c.net));
+  h+=row(t('cm.agent')+' ('+c.splitPct+'%)',rm2(c.agentShare),true);
+  if(r==='admin')h+=row(t('cm.company'),rm2(c.companyShare))+row(t('cm.sst')+' ('+DB.company.sstPct+'%)',rm2(c.sst))+row(t('cm.invoice'),rm2(c.invoice));
+  return h+'</dl>';
+}
+function openTx(id){
+  const tx=TX(id),r=role(),p=P(tx.propertyId),stages=TPL[tx.type];
+  const canEdit=(r==='admin'||r==='agent')&&tx.status==='In Progress';
+  const od=overdueItems([tx]).length;
+  const list=stages.map((st,si)=>{
+    const items=tx.checklist.filter(c=>c.stage===si);if(!items.length)return '';
+    return '<div class="fs">'+(si+1)+'. '+t('stg.'+st.stage)+'</div><ul class="cl">'+items.map(c=>{
+      const over=!c.done&&c.due&&daysTo(c.due)<0;
+      const dueTxt=c.due&&!c.done?badge(over?t('overdue',{n:-daysTo(c.due)}):t('due',{d:fmtD(c.due)}),over?'coral':'amber'):'';
+      return '<li class="'+(c.done?'dn':'')+'">'+(canEdit?'<input type="checkbox"'+(c.done?' checked':'')+' data-chg="chk" data-tx="'+tx.id+'" data-id="'+c.id+'">':(c.done?'✓':'○'))+'<span>'+t('ck.'+c.key)+'</span>'+dueTxt+'<span class="sp"></span>'+(c.done?'<small class="muted">'+fmtD(c.doneAt)+'</small>':'')+'</li>'}).join('')+'</ul>';
+  }).join('');
+  const last=tx.stage>=stages.length-1;
+  openModal(mHead(esc(p?p.title:'')+' · '+t('tt.'+tx.type))+
+   '<div class="row mb">'+badge(tt('txs',tx.status),tx.status==='Completed'?'moss':tx.status==='Cancelled'?'slate':'amber')+'<span>'+esc(tx.party)+'</span><span class="mono" style="font-weight:700">'+rm(tx.price)+(tx.type==='rent'?t('perMonth'):'')+'</span>'+(tx.coBroke.on?badge(t('cb.title'),'teal'):'')+(od?badge(t('overdue.n',{n:od}),'coral'):'')+'</div>'+
+   stepper(tx)+
+   '<div class="split mt"><div>'+list+'</div><div><h3>'+t('cm.title')+'</h3>'+commBox(tx,r)+(r!=='owner'?'<div class="mt">'+csBadge(tx.comm.status)+'</div>':'')+
+   (tx.tenancyEnd?'<div class="alert info mt">'+t('tenancy.ends')+': '+fmtD(tx.tenancyEnd)+'</div>':'')+
+   '<h3 class="mt">'+t('timeline')+'</h3><ul class="tl">'+tx.timeline.slice(0,12).map(e=>'<li>'+esc(tlText(e))+'<small>'+fmtDT(e.at)+(e.by?' · '+esc(nameOf(e.by)):'')+'</small></li>').join('')+'</ul></div></div>'+
+   '<div class="mf">'+(canEdit?'<button class="btn warn" data-act="cancel-tx" data-id="'+id+'">'+t('tx.cancel')+'</button><button class="btn" data-act="cobroke" data-id="'+id+'">'+t('cb.edit')+'</button>':'')+
+   ((r==='admin'||r==='agent')?'<button class="btn" data-act="pdf-comm" data-id="'+id+'">⬇ PDF</button>':'')+
+   (canEdit?'<button class="btn pri" data-act="advance" data-id="'+id+'">'+(last?t('tx.complete'):t('tx.advance'))+' →</button>':'')+
+   '<button class="btn" data-act="close">'+t('close')+'</button></div>',true);
+}
+function openCobroke(id){
+  const tx=TX(id),c=tx.coBroke;
+  openModal(mHead(t('cb.edit'))+'<div class="chk mb"><input type="checkbox" id="cb_on"'+(c.on?' checked':'')+'><span>'+t('cb.on')+'</span></div>'+
+   '<div class="f3">'+fld(t('cb.agency'),inp('cb_ag',c.agency))+fld(t('cb.agent'),inp('cb_agent',c.agent))+fld(t('cb.pct'),inp('cb_pct',c.pct||DB.company.coBrokePct,'number'))+'</div><div class="hint">'+t('cb.hint')+'</div>'+
+   '<div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn pri" data-act="save-cobroke" data-id="'+id+'">'+t('save')+'</button></div>');
+}
+
+/* ---------- viewings ---------- */
+function openViewingForm(pid,leadId){
+  const u=me(),r=u.role;
+  const props=DB.properties.filter(p=>p.status==='Active'&&(r!=='agent'||p.agentId===u.id));
+  let leads=DB.leads.filter(l=>['With Listing Mgr','With Agent','Viewing','Offer'].includes(l.stage)&&(r!=='agent'||l.agentId===u.id));
+  if(!props.length)return toast(t('err.no_active'));
+  openModal(mHead(t('viewing.new'))+
+   fld(t('f.lead'),sel('vw_lead',[['',t('vw.walkin')]].concat(leads.map(l=>[l.id,l.name])),leadId||''))+
+   fld(t('f.property'),sel('vw_prop',props.map(p=>[p.id,p.title]),pid||props[0].id))+
+   '<div class="f2">'+fld(t('f.when'),inp('vw_at',new Date(Date.now()+864e5).toISOString().slice(0,16),'datetime-local'))+fld(t('f.party'),inp('vw_name',''))+'</div><div class="hint">'+t('vw.hint')+'</div>'+
+   '<div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn pri" data-act="save-viewing">'+t('save')+'</button></div>');
+}
+function saveViewing(){
+  const p=P(val('vw_prop')),lid=val('vw_lead'),l=lid?L(lid):null;
+  if(!val('vw_at'))return toast(t('err.when'));
+  DB.viewings.push({id:uid('vw'),propertyId:p.id,leadId:lid||null,visitor:l?l.name:val('vw_name'),agentId:p.agentId,at:new Date(val('vw_at')).toISOString(),status:'Scheduled',feedback:'',by:me().id});
+  if(l&&['With Agent'].includes(l.stage)){l.stage='Viewing';l.updatedAt=nowISO()}
+  notify(p.ownerId,'n.viewing',{prop:p.title,date:fmtDT(new Date(val('vw_at')).toISOString())});
+  if(p.agentId!==me().id)notify(p.agentId,'n.viewing',{prop:p.title,date:fmtDT(new Date(val('vw_at')).toISOString())});
+  save();closeModal();render();toast(t('ok.saved'));
+}
+function openViewingDone(id){
+  const v=DB.viewings.find(x=>x.id===id);
+  openModal(mHead(t('vw.done'))+'<p class="mb">'+esc(ptitle(v.propertyId))+' · '+fmtDT(v.at)+'</p>'+fld(t('vw.feedback'),'<textarea id="vw_fb" rows="3"></textarea>')+
+   '<div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn pri" data-act="save-vwdone" data-id="'+id+'">'+t('save')+'</button></div>');
+}
+
+/* ---------- leads ---------- */
+function leadFields(l){
+  l=l||{};
+  return '<div class="f3">'+fld(t('f.name'),inp('lq_name',l.name))+fld(t('f.phone'),inp('lq_phone',l.phone))+fld(t('f.language'),sel('lq_lang',Object.keys(LANGS).map(k=>[k,LANGS[k]]),l.lang||'en'))+'</div>'+
+  '<div class="f3">'+fld(t('f.source'),sel('lq_source',SOURCES.map(s=>[s,s]),l.source||'Facebook'))+fld(t('f.campaign'),sel('lq_camp',[['',t('none')]].concat(DB.campaigns.map(c=>[c.id,c.platform+' · '+c.name])),l.campaignId||''))+fld(t('f.intent'),sel('lq_intent',[['',t('none')]].concat(INTENTS.map(i=>[i,t('int.'+i)])),l.intent||''))+'</div>'+
+  '<div class="f3">'+fld(t('f.budgetMin'),inp('lq_min',l.budgetMin||'','number'))+fld(t('f.budgetMax'),inp('lq_max',l.budgetMax||'','number'))+fld(t('f.timeline'),sel('lq_time',[['',t('none')]].concat(TIMELINES.map(x=>[x,tt('tm',x)])),l.timeline||''))+'</div>'+
+  '<div class="f2">'+fld(t('f.area'),inp('lq_area',l.area))+fld(t('f.ptype'),sel('lq_ptype',[['',t('any')]].concat(PTYPES.map(x=>[x,tt('pt',x)])),l.ptype||''))+'</div>';
+}
+function readLead(){return {name:val('lq_name'),phone:val('lq_phone'),lang:val('lq_lang'),source:val('lq_source'),campaignId:val('lq_camp')||null,intent:val('lq_intent'),budgetMin:num('lq_min'),budgetMax:num('lq_max'),timeline:val('lq_time'),area:val('lq_area'),ptype:val('lq_ptype')}}
+function openLeadNew(){
+  openModal(mHead(t('lead.new'))+leadFields()+'<div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn pri" data-act="save-lead-new">'+t('save')+'</button></div>',true);
+}
+function openLead(id){
+  const l=L(id),u=me(),r=u.role,camp=DB.campaigns.find(c=>c.id===l.campaignId);
+  const early=['New','Contacted','Qualified'].includes(l.stage);
+  const info='<dl class="kv"><dt>'+t('f.source')+'</dt><dd>'+esc(l.source)+(camp?' · '+esc(camp.name):'')+'</dd><dt>'+t('f.phone')+'</dt><dd>'+esc(l.phone||'—')+'</dd><dt>'+t('f.intent')+'</dt><dd>'+(l.intent?t('int.'+l.intent):'—')+'</dd><dt>'+t('f.budget')+'</dt><dd class="mono">'+(l.budgetMax?rm(l.budgetMin)+' – '+rm(l.budgetMax):'—')+'</dd><dt>'+t('f.area')+'</dt><dd>'+esc(l.area||'—')+(l.ptype?' · '+tt('pt',l.ptype):'')+'</dd><dt>'+t('f.timeline')+'</dt><dd>'+(l.timeline?tt('tm',l.timeline):'—')+'</dd><dt>'+t('f.language')+'</dt><dd>'+LANGS[l.lang||'en']+'</dd><dt>'+t('f.score')+'</dt><dd>'+scBadge(l)+'</dd><dt>'+t('f.stage')+'</dt><dd>'+lsBadge(l.stage)+'</dd>'+(l.agentId?'<dt>'+t('f.agent')+'</dt><dd>'+esc(nameOf(l.agentId))+'</dd>':'')+(l.lostReason?'<dt>'+t('lead.lostReason')+'</dt><dd>'+esc(l.lostReason)+'</dd>':'')+'</dl>';
+  const matched=(l.matched||[]).map(pid=>P(pid)).filter(Boolean).map(p=>'<span class="badge b-teal" style="cursor:pointer" data-act="prop" data-id="'+p.id+'">'+esc(p.title)+'</span>').join(' ');
+  const notes=(l.notes||[]).slice().reverse().map(n=>'<div class="note">'+esc(n.text)+'<small>'+esc(nameOf(n.by))+' · '+fmtDT(n.at)+'</small></div>').join('')||'<div class="hint">'+t('lead.nonotes')+'</div>';
+  const acts=[];
+  if(r==='agent'&&l.agentId===u.id&&!['Won','Lost'].includes(l.stage)){
+    acts.push('<button class="btn" data-act="new-viewing" data-lead="'+id+'">◷ '+t('viewing.new')+'</button>','<button class="btn" data-act="new-offer" data-lead="'+id+'">✎ '+t('offer.new')+'</button>','<button class="btn warn" data-act="lost" data-id="'+id+'">'+t('lead.lost')+'</button>');
+  }
+  if(r==='leads'){
+    if(early)acts.push('<button class="btn pri" data-act="send-lm" data-id="'+id+'">→ '+t('lead.sendlm')+'</button>');
+    if(!['Won','Lost'].includes(l.stage))acts.push('<button class="btn warn" data-act="lost" data-id="'+id+'">'+t('lead.lost')+'</button>');
+  }
+  openModal(mHead(esc(l.name))+
+   '<div class="split"><div>'+(r==='leads'&&early?leadFields(l)+fld(t('f.stage'),sel('lq_stage',['New','Contacted','Qualified'].map(s=>[s,tt('ls',s)]),l.stage))+'<button class="btn pri" data-act="save-lead" data-id="'+id+'">'+t('save')+'</button>':info+(matched?'<div class="fs">'+t('lead.matched')+'</div>'+matched:''))+'</div>'+
+   '<div><h3>'+t('lead.notes')+'</h3>'+notes+'<div class="row mt"><input id="ln_text" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:8px" placeholder="'+esc(t('lead.addnote'))+'"><button class="btn sm" data-act="add-note" data-id="'+id+'">+</button></div></div></div>'+
+   '<div class="mf">'+acts.join('')+'<button class="btn" data-act="close">'+t('close')+'</button></div>',true);
+}
+function openLost(id){
+  openModal(mHead(t('lead.lost'))+fld(t('lead.lostReason'),sel('ls_reason',['Budget too low','Bought elsewhere','No response','Not ready','Other'].map(x=>[x,tt('lr',x)]),'Budget too low'))+
+   '<div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn warn" data-act="save-lost" data-id="'+id+'">'+t('lead.lost')+'</button></div>');
+}
+
+/* ===================== role pages ===================== */
+const flt=(g,k,ph)=>'<input id="f_'+g+'_'+k+'" data-inp="1" data-g="'+g+'" data-k="'+k+'" value="'+esc(F(g,k))+'" placeholder="'+esc(ph||t('search'))+'" style="max-width:220px">';
+const fsel=(g,k,opts)=>'<select data-chg="flt" data-g="'+g+'" data-k="'+k+'" style="max-width:180px">'+opts.map(o=>{const v=o[0];return '<option value="'+esc(v)+'"'+(String(v)===String(F(g,k))?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>';
+const allOpt=l=>['',l||t('all')];
+const grid=(n,inner)=>'<div class="g'+n+' mb">'+inner+'</div>';
+const card=(inner,cls)=>'<div class="card '+(cls||'')+'">'+inner+'</div>';
+const alertBox=(c,msg)=>'<div class="alert '+c+'">'+msg+'</div>';
+const sumComm=(list,f)=>list.reduce((s,x)=>s+(x.comm?x.comm[f]:0),0);
+const rowClick=(act,id,inner)=>'<tr data-act="'+act+'" data-id="'+id+'" style="cursor:pointer">'+inner+'</tr>';
+const monthKey=iso=>iso.slice(0,7);
+
+function txRow(x){
+  const p=P(x.propertyId);
+  return rowClick('tx',x.id,'<td><b>'+esc(p?p.title:'')+'</b><br><small class="muted">'+esc(x.party)+'</small></td><td>'+t('tt.'+x.type)+'</td><td class="mono">'+rm(x.price)+'</td><td>'+(x.status==='Completed'?badge(t('txs.Completed'),'moss'):x.status==='Cancelled'?badge(t('txs.Cancelled'),'slate'):miniBar(x)+'<small>'+t('stg.'+TPL[x.type][x.stage].stage)+'</small>')+'</td><td>'+esc(nameOf(x.agentId))+'</td><td>'+(x.coBroke.on?badge('CB','teal'):'')+'</td>');
+}
+const txHeads=()=>[t('f.property'),t('f.type'),t('f.price'),t('f.stage'),t('f.agent'),''];
+function overdueAlert(list){
+  const od=overdueItems(list);if(!od.length)return '';
+  return alertBox('bad','⚠ '+t('overdue.title')+'<ul style="margin:6px 0 0 18px">'+od.slice(0,5).map(o=>'<li><a href="#" data-act="tx" data-id="'+o.tx.id+'">'+esc(ptitle(o.tx.propertyId))+'</a> — '+t('ck.'+o.c.key)+' ('+t('overdue',{n:-daysTo(o.c.due)})+')</li>').join('')+'</ul>');
+}
+function propFilter(g,list){
+  const q=F(g,'q').toLowerCase(),st=F(g,'st'),pu=F(g,'pu'),pt=F(g,'pt'),sq=+F(g,'sq')||0,pmax=+F(g,'pm')||0;
+  list=list.filter(p=>(!q||(p.title+' '+p.city+' '+p.state).toLowerCase().includes(q))&&(!st||p.status===st)&&(!pu||p.purpose===pu)&&(!pt||p.ptype===pt)&&(!sq||p.sqft>=sq)&&(!pmax||p.price<=pmax));
+  const so=F(g,'so')||'commercial';
+  const com=p=>['Shoplot','Office','Factory','Land'].includes(p.ptype)?0:1;
+  list.sort((a,b)=>so==='low'?a.price-b.price:so==='high'?b.price-a.price:com(a)-com(b)||b.price-a.price);
+  return list;
+}
+function propFilterBar(g,showStatus){
+  return '<div class="tb">'+flt(g,'q')+(showStatus?fsel(g,'st',[allOpt(t('f.status'))].concat(['Draft','Pending Review','Active','Under Offer','Completed','Withdrawn'].map(s=>[s,tt('ps',s)]))):'')+
+   fsel(g,'pu',[allOpt(t('f.purpose')),['sale',t('pur.sale')],['rent',t('pur.rent')]])+fsel(g,'pt',[allOpt(t('f.ptype'))].concat(PTYPES.map(x=>[x,tt('pt',x)])))+
+   flt(g,'sq',t('f.sqftmin'))+flt(g,'pm',t('f.pricemax'))+fsel(g,'so',[['commercial',t('sort.commercial')],['low',t('sort.low')],['high',t('sort.high')]])+'</div>';
+}
+function leadRows(list,act){
+  return list.map(l=>rowClick('lead',l.id,'<td><b>'+esc(l.name)+'</b><br><small class="muted">'+esc(l.phone||'')+'</small></td><td>'+esc(l.source)+'</td><td>'+(l.intent?t('int.'+l.intent):'—')+'</td><td class="mono">'+(l.budgetMax?rm(l.budgetMax):'—')+'</td><td>'+scBadge(l)+'</td><td>'+lsBadge(l.stage)+'</td><td>'+(l.agentId?esc(nameOf(l.agentId)):'')+'</td>'));
+}
+const leadHeads=()=>[t('f.name'),t('f.source'),t('f.intent'),t('f.budget'),t('f.score'),t('f.stage'),t('f.agent')];
+function leadFilter(list,g){
+  const q=F(g,'q').toLowerCase(),st=F(g,'st'),src=F(g,'src');
+  return list.filter(l=>(!q||(l.name+' '+(l.phone||'')+' '+(l.area||'')).toLowerCase().includes(q))&&(!st||l.stage===st)&&(!src||l.source===src));
+}
+const leadBar=g=>'<div class="tb">'+flt(g,'q')+fsel(g,'st',[allOpt(t('f.stage'))].concat(LSTAGES.map(s=>[s,tt('ls',s)])))+fsel(g,'src',[allOpt(t('f.source'))].concat(SOURCES.map(s=>[s,s])))+'</div>';
+function offerRows(list,r){
+  return list.map(o=>{
+    let a='';
+    if(r==='owner'&&o.status==='Pending Owner')a='<button class="btn sm pri" data-act="o-accept" data-id="'+o.id+'">'+t('offer.accept')+'</button> <button class="btn sm" data-act="o-counter" data-id="'+o.id+'">'+t('offer.counter')+'</button> <button class="btn sm warn" data-act="o-reject" data-id="'+o.id+'">'+t('offer.reject')+'</button>';
+    if(r==='agent'&&['Accepted','Countered'].includes(o.status)&&!o.txId)a='<button class="btn sm pri" data-act="start-tx" data-id="'+o.id+'">'+t('tx.start')+'</button>';
+    if(r==='agent'&&o.status==='Countered'&&!o.txId)a+=' <button class="btn sm warn" data-act="o-drop" data-id="'+o.id+'">'+t('offer.drop')+'</button>';
+    if(o.txId)a+=' <button class="btn sm" data-act="tx" data-id="'+o.txId+'">'+t('nav.tx')+'</button>';
+    return '<tr><td><a href="#" data-act="prop" data-id="'+o.propertyId+'">'+esc(ptitle(o.propertyId))+'</a></td><td>'+esc(o.party)+'</td><td class="mono">'+rm(o.amount)+(o.counter?'<br><small>→ '+rm(o.counter)+'</small>':'')+'</td><td>'+badge(tt('os',o.status),o.status==='Accepted'?'moss':o.status==='Rejected'?'slate':'amber')+'</td><td>'+fmtD(o.createdAt)+'</td><td>'+a+'</td></tr>';
+  });
+}
+const offerHeads=()=>[t('f.property'),t('f.party'),t('f.amount'),t('f.status'),t('f.date'),''];
+function viewingRows(list,canAct){
+  return list.sort((a,b)=>new Date(b.at)-new Date(a.at)).map(v=>'<tr><td>'+fmtDT(v.at)+'</td><td>'+esc(v.visitor)+'</td><td><a href="#" data-act="prop" data-id="'+v.propertyId+'">'+esc(ptitle(v.propertyId))+'</a></td><td>'+esc(nameOf(v.agentId))+'</td><td>'+badge(tt('vs',v.status),v.status==='Completed'?'moss':v.status==='Cancelled'?'slate':'teal')+'</td><td><small>'+esc(v.feedback||'')+'</small></td><td>'+(canAct&&v.status==='Scheduled'?'<button class="btn sm pri" data-act="vw-done" data-id="'+v.id+'">'+t('vw.done')+'</button> <button class="btn sm" data-act="vw-cancel" data-id="'+v.id+'">'+t('cancel')+'</button>':'')+'</td></tr>');
+}
+const viewingHeads=()=>[t('f.when'),t('f.party'),t('f.property'),t('f.agent'),t('f.status'),t('vw.feedback'),''];
+function commRows(list,r){
+  return list.map(x=>{const c=x.comm;return '<tr><td><a href="#" data-act="tx" data-id="'+x.id+'">'+esc(ptitle(x.propertyId))+'</a></td><td>'+t('tt.'+x.type)+'</td><td>'+esc(nameOf(x.agentId))+'</td><td class="mono">'+rm2(c.gross)+'</td>'+(r==='admin'?'<td class="mono">'+rm2(c.companyShare)+'</td>':'')+'<td class="mono">'+rm2(c.agentShare)+'</td><td>'+csBadge(c.status)+'</td><td>'+(r==='admin'&&x.status==='Completed'&&COMM_FLOW.indexOf(c.status)>=1&&c.status!=='Paid'?'<button class="btn sm pri" data-act="comm-next" data-id="'+x.id+'">→ '+tt('cs.act',COMM_FLOW[COMM_FLOW.indexOf(c.status)+1])+'</button>':'')+'</td></tr>'});
+}
+
+/* ======================= ADMIN ======================= */
+PAGES.admin.dash=()=>{
+  const tx=DB.transactions,active=tx.filter(x=>x.status==='In Progress'),done=tx.filter(x=>x.status==='Completed');
+  const pend=DB.properties.filter(p=>p.status==='Pending Review').length;
+  const earned=done.filter(x=>x.comm.status!=='Pending'),pipeline=sumComm(active,'companyShare');
+  const outstanding=sumComm(done.filter(x=>['Earned','Invoiced'].includes(x.comm.status)),'invoice');
+  const rcv=sumComm(done.filter(x=>['Received','Paid'].includes(x.comm.status)),'gross');
+  const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setMonth(d.getMonth()-i);months.push(d.toISOString().slice(0,7))}
+  const bars=months.map(m=>({l:m.slice(5),v:Math.round(done.filter(x=>monthKey(x.completedAt)===m).reduce((s,x)=>s+x.comm.gross,0))}));
+  const ren=byRole('agent').filter(a=>a.renExpiry&&daysTo(a.renExpiry)<60);
+  const tenEnd=done.filter(x=>x.type==='rent'&&x.tenancyEnd&&daysTo(x.tenancyEnd)<90&&daysTo(x.tenancyEnd)>=0);
+  const pipe=LSTAGES.slice(0,8).map(s=>({l:tt('ls',s).slice(0,6),v:DB.leads.filter(l=>l.stage===s).length}));
+  return overdueAlert(active)+
+   (ren.length?alertBox('warn','🪪 '+t('ren.expiring')+': '+ren.map(a=>esc(a.name)+' ('+(daysTo(a.renExpiry)<0?t('expired'):fmtD(a.renExpiry))+')').join(', ')):'')+
+   (tenEnd.length?alertBox('info','🔑 '+t('tenancy.soon')+': '+tenEnd.map(x=>esc(ptitle(x.propertyId))+' ('+fmtD(x.tenancyEnd)+')').join(', ')):'')+
+   grid(4,kpi('k.active_tx',active.length,t('k.active_tx.s',{n:DB.properties.filter(p=>p.status==='Active').length}))+kpi('k.pipeline',rm(pipeline),t('k.pipeline.s'),'amber')+kpi('k.outstanding',rm(outstanding),t('k.outstanding.s'),'coral')+kpi('k.received',rm(rcv),t('k.received.s'),'moss'))+
+   grid(2,card('<h3>'+t('k.monthly')+'</h3>'+svgBars(bars))+card('<h3>'+t('k.leadpipe')+'</h3>'+svgBars(pipe,'#C9851A')))+
+   (pend?alertBox('info','✓ '+t('k.pendingreview',{n:pend})):'')+
+   sec(t('nav.tx'),'<button class="btn sm" data-act="go" data-id="tx">'+t('viewall')+'</button>')+tbl(txHeads(),active.slice(0,6).map(txRow));
+};
+PAGES.admin.tx=()=>{
+  const st=F('atx','st');const list=DB.transactions.filter(x=>!st||x.status===st).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  return '<div class="tb">'+fsel('atx','st',[allOpt(t('f.status')),['In Progress',t('txs.In Progress')],['Completed',t('txs.Completed')],['Cancelled',t('txs.Cancelled')]])+'</div>'+overdueAlert(list)+tbl(txHeads(),list.map(txRow));
+};
+PAGES.admin.props=()=>{
+  const list=propFilter('apr',DB.properties.slice());
+  return sec(t('nav.props'),'<button class="btn pri" data-act="onboard">+ '+t('ob.title')+'</button>')+propFilterBar('apr',true)+propGrid(list);
+};
+PAGES.admin.team=()=>{
+  const rows=byRole('agent').concat(byRole('listing'),byRole('leads')).map(u=>{
+    const deals=DB.transactions.filter(x=>x.agentId===u.id&&x.status==='Completed').length;
+    return rowClick('staff',u.id,'<td><b>'+esc(u.name)+'</b><br><small class="muted">'+esc(u.email||'')+'</small></td><td>'+t('role.'+u.role)+'</td><td>'+(u.agentType?t('at.'+u.agentType):'')+'</td><td>'+(u.ren?esc(u.ren)+(renExpired(u)?' '+badge(t('expired'),'coral'):u.renExpiry&&daysTo(u.renExpiry)<60?' '+badge(t('expiring'),'amber'):''):'—')+'</td><td>'+(u.splitPct?u.splitPct+'%':'')+'</td><td>'+(u.role==='agent'?deals:'')+'</td>');
+  });
+  return sec(t('nav.team'),'<button class="btn pri" data-act="staff-new">+ '+t('team.add')+'</button>')+tbl([t('f.name'),t('f.role'),t('f.type'),'REN',t('f.split'),t('team.deals')],rows);
+};
+function openStaff(id){
+  const u=id?U(id):{role:'agent',agentType:'inhouse',splitPct:DB.company.inhouseSplit};
+  openModal(mHead(id?t('team.edit'):t('team.add'))+
+   '<div class="f3">'+fld(t('f.name'),inp('sf_name',u.name))+fld(t('f.role'),sel('sf_role',['agent','listing','leads'].map(r=>[r,t('role.'+r)]),u.role))+fld(t('f.type'),sel('sf_type',[['inhouse',t('at.inhouse')],['freelance',t('at.freelance')]],u.agentType||'inhouse'))+'</div>'+
+   '<div class="f3">'+fld(t('f.phone'),inp('sf_phone',u.phone))+fld(t('f.email'),inp('sf_email',u.email,'email'))+fld(t('f.ic'),inp('sf_ic',u.ic))+'</div>'+
+   '<div class="f3">'+fld('REN',inp('sf_ren',u.ren))+fld(t('f.renExpiry'),inp('sf_rexp',(u.renExpiry||'').slice(0,10),'date'))+fld(t('f.split')+' %',inp('sf_split',u.splitPct||'','number'))+'</div>'+
+   '<div class="f2">'+fld(t('f.address'),inp('sf_addr',u.address))+fld(t('f.emergency'),inp('sf_emg',u.emergency))+'</div>'+
+   '<div class="hint">'+t('team.hint')+'</div><div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn pri" data-act="save-staff" data-id="'+(id||'')+'">'+t('save')+'</button></div>',true);
+}
+function saveStaff(id){
+  if(!val('sf_name'))return toast(t('err.owner_name'));
+  const role=val('sf_role'),type=val('sf_type');
+  const d={name:val('sf_name'),role,agentType:role==='agent'?type:undefined,phone:val('sf_phone'),email:val('sf_email'),ic:val('sf_ic'),ren:role==='agent'?val('sf_ren'):'',renExpiry:val('sf_rexp')?new Date(val('sf_rexp')).toISOString():null,splitPct:role==='agent'?(num('sf_split')||(type==='freelance'?DB.company.freelanceSplit:DB.company.inhouseSplit)):undefined,address:val('sf_addr'),emergency:val('sf_emg')};
+  if(id)Object.assign(U(id),d);else DB.users.push(Object.assign({id:uid('u')},d));
+  save();closeModal();render();toast(t('ok.saved'));
+}
+PAGES.admin.owners=()=>ownersPage(true);
+function ownersPage(admin){
+  const u=me(),q=F('own','q').toLowerCase();
+  let list=byRole('owner');
+  if(!admin)list=list.filter(o=>DB.properties.some(p=>p.ownerId===o.id&&p.agentId===u.id));
+  list=list.filter(o=>!q||(o.name+' '+(o.phone||'')).toLowerCase().includes(q));
+  const rows=list.map(o=>{const ps=DB.properties.filter(p=>p.ownerId===o.id);const ag=agrOf((ps[0]||{}).id);return '<tr><td><b>'+esc(o.name)+'</b><br><small class="muted">'+esc(o.ownerType==='Company'?t('ot.Company'):t('ot.Individual'))+' · '+esc(t('nat.'+(o.nationality||'Malaysian')))+'</small></td><td>'+esc(o.phone||'')+'<br><small class="muted">'+esc(o.email||'')+'</small></td><td>'+ps.length+'</td><td>'+ps.map(p=>psBadge(p)).join(' ')+'</td><td><button class="btn sm" data-act="onboard-for" data-id="'+o.id+'">+ '+t('ob.addprop')+'</button></td></tr>'});
+  return sec(t('nav.owners'),'<button class="btn pri" data-act="onboard">+ '+t('ob.title')+'</button>')+'<div class="tb">'+flt('own','q')+'</div>'+tbl([t('f.name'),t('f.contact'),t('nav.props'),t('f.status'),''],rows);
+}
+PAGES.admin.leads=()=>{
+  const list=leadFilter(DB.leads,'alead');
+  const bySrc=SOURCES.map(s=>{const l=DB.leads.filter(x=>x.source===s);return {l:s.slice(0,5),v:l.length}}).filter(x=>x.v);
+  return grid(2,card('<h3>'+t('k.bysource')+'</h3>'+svgBars(bySrc,'#0F766E'))+card('<h3>'+t('k.conv')+'</h3><div class="kpi"><div class="v">'+(DB.leads.length?Math.round(DB.leads.filter(l=>l.stage==='Won').length/DB.leads.length*100):0)+'%</div><div class="s">'+t('k.conv.s')+'</div></div>'))+leadBar('alead')+tbl(leadHeads(),leadRows(list));
+};
+PAGES.admin.comm=()=>{
+  const list=DB.transactions.filter(x=>x.status==='Completed').sort((a,b)=>new Date(b.completedAt)-new Date(a.completedAt));
+  const fl=DB.transactions.filter(x=>x.status==='In Progress');
+  const ags=byRole('agent').map(a=>{const m=list.filter(x=>x.agentId===a.id);return '<tr><td>'+esc(a.name)+'</td><td>'+m.length+'</td><td class="mono">'+rm(sumComm(m,'gross'))+'</td><td class="mono">'+rm(sumComm(m,'agentShare'))+'</td><td class="mono">'+rm(sumComm(m.filter(x=>x.comm.status==='Paid'),'agentShare'))+'</td></tr>'});
+  const fc=[1,2,3].map(n=>{const d=new Date();d.setMonth(d.getMonth()+n);return {l:d.toISOString().slice(5,7),v:Math.round(fl.reduce((s,x)=>s+x.comm.gross,0)/3)}});
+  return grid(4,kpi('k.gross',rm(sumComm(list,'gross')),'')+kpi('k.coshare',rm(sumComm(list,'companyShare')),'','moss')+kpi('k.agentshare',rm(sumComm(list,'agentShare')),'','amber')+kpi('k.forecast',rm(sumComm(fl,'gross')),t('k.forecast.s'),'coral'))+
+   sec(t('comm.ledger'),'<button class="btn sm" data-act="pdf-summary">⬇ PDF</button>')+tbl([t('f.property'),t('f.type'),t('f.agent'),t('cm.gross'),t('cm.company'),t('cm.agent'),t('f.status'),''],commRows(list,'admin'))+
+   sec(t('comm.byagent'))+tbl([t('f.agent'),t('team.deals'),t('cm.gross'),t('cm.agent'),t('cs.Paid')],ags);
+};
+PAGES.admin.settings=()=>{
+  const C=DB.company;
+  return card('<h3>'+t('set.company')+'</h3><div class="f2">'+fld(t('f.name'),inp('cs_name',C.name))+fld('SSM',inp('cs_ssm',C.ssm))+'</div><div class="f3">'+fld(t('set.firmNo'),inp('cs_firm',C.firmNo))+fld(t('f.phone'),inp('cs_phone',C.phone))+fld(t('f.email'),inp('cs_email',C.email))+'</div>'+fld(t('f.address'),inp('cs_addr',C.address)))+
+   card('<h3>'+t('set.rates')+'</h3><div class="f3">'+fld(t('set.saleRate'),inp('cs_sale',C.defaultSaleRate,'number'))+fld(t('set.rentMonths'),inp('cs_rent',C.defaultRentMonths,'number'))+fld(t('set.cobroke'),inp('cs_cob',C.coBrokePct,'number'))+'</div><div class="f3">'+fld(t('set.inhouse'),inp('cs_in',C.inhouseSplit,'number'))+fld(t('set.freelance'),inp('cs_fr',C.freelanceSplit,'number'))+fld(t('set.sst'),inp('cs_sst',C.sstPct,'number'))+'</div><div class="hint">'+t('set.sst.hint')+'</div>')+
+   '<button class="btn pri" data-act="save-settings">'+t('save')+'</button> <button class="btn warn" data-act="reset">'+t('login.reset')+'</button>';
+};
+function saveSettings(){
+  const C=DB.company,s=num('cs_sale');
+  if(s<=0||s>3)return toast(t('err.rate_cap'));
+  Object.assign(C,{name:val('cs_name'),ssm:val('cs_ssm'),firmNo:val('cs_firm'),phone:val('cs_phone'),email:val('cs_email'),address:val('cs_addr'),defaultSaleRate:s,defaultRentMonths:num('cs_rent'),coBrokePct:num('cs_cob'),inhouseSplit:num('cs_in'),freelanceSplit:num('cs_fr'),sstPct:num('cs_sst')});
+  save();render();toast(t('ok.saved'));
+}
+
+/* ======================= AGENT ======================= */
+PAGES.agent.dash=()=>{
+  const u=me(),mine=DB.transactions.filter(x=>x.agentId===u.id),act=mine.filter(x=>x.status==='In Progress'),done=mine.filter(x=>x.status==='Completed');
+  const leads=DB.leads.filter(l=>l.agentId===u.id&&l.stage==='With Agent');
+  const todayV=DB.viewings.filter(v=>v.agentId===u.id&&v.status==='Scheduled'&&daysTo(v.at)<=7);
+  const offs=DB.offers.filter(o=>o.agentId===u.id&&['Accepted','Countered'].includes(o.status)&&!o.txId);
+  const exp=DB.agreements.filter(a=>a.agentId===u.id&&daysTo(a.end)<30&&daysTo(a.end)>=0);
+  return (renExpired(u)?alertBox('bad','🪪 '+t('ren.yours_expired')):u.renExpiry&&daysTo(u.renExpiry)<60?alertBox('warn','🪪 '+t('ren.yours_soon',{d:fmtD(u.renExpiry)})):'')+overdueAlert(act)+
+   (offs.length?alertBox('info','✎ '+t('k.offers_ready',{n:offs.length})):'')+
+   grid(4,kpi('k.myactive',act.length)+kpi('k.mylistings',DB.properties.filter(p=>p.agentId===u.id&&p.status==='Active').length,'','amber')+kpi('k.myleads',leads.length,t('k.myleads.s'),'coral')+kpi('k.myearn',rm(sumComm(done,'agentShare')),t('k.myearn.s',{n:rm(sumComm(done.filter(x=>x.comm.status==='Paid'),'agentShare'))}),'moss'))+
+   grid(2,card('<h3>'+t('nav.viewings')+'</h3>'+(todayV.map(v=>'<div class="note"><b>'+fmtDT(v.at)+'</b> · '+esc(v.visitor)+'<small>'+esc(ptitle(v.propertyId))+'</small></div>').join('')||'<div class="hint">'+t('empty')+'</div>'))+card('<h3>'+t('k.agr_exp')+'</h3>'+(exp.map(a=>'<div class="note">'+esc(ptitle(a.propertyId))+'<small>'+fmtD(a.end)+'</small></div>').join('')||'<div class="hint">'+t('empty')+'</div>')))+
+   sec(t('nav.tx'))+tbl(txHeads(),act.map(txRow));
+};
+PAGES.agent.owners=()=>ownersPage(false);
+PAGES.agent.props=()=>{
+  const u=me(),list=propFilter('agp',DB.properties.filter(p=>p.agentId===u.id));
+  return sec(t('nav.props'),'<button class="btn pri" data-act="onboard">+ '+t('ob.title')+'</button>')+propFilterBar('agp',true)+propGrid(list);
+};
+PAGES.agent.leads=()=>{
+  const u=me(),list=leadFilter(DB.leads.filter(l=>l.agentId===u.id),'agl');
+  return leadBar('agl')+tbl(leadHeads(),leadRows(list));
+};
+PAGES.agent.viewings=()=>{
+  const u=me();
+  return sec(t('nav.viewings'),'<button class="btn pri" data-act="new-viewing">+ '+t('viewing.new')+'</button>')+tbl(viewingHeads(),viewingRows(DB.viewings.filter(v=>v.agentId===u.id),true));
+};
+PAGES.agent.offers=()=>{
+  const u=me();
+  return sec(t('nav.offers'),'<button class="btn pri" data-act="new-offer">+ '+t('offer.new')+'</button>')+tbl(offerHeads(),offerRows(DB.offers.filter(o=>o.agentId===u.id).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)),'agent'));
+};
+PAGES.agent.tx=()=>{const u=me();return tbl(txHeads(),DB.transactions.filter(x=>x.agentId===u.id).map(txRow))};
+PAGES.agent.comm=()=>{
+  const u=me(),list=DB.transactions.filter(x=>x.agentId===u.id&&x.status!=='Cancelled');
+  const done=list.filter(x=>x.status==='Completed'),act=list.filter(x=>x.status==='In Progress');
+  return grid(4,kpi('k.pending_comm',rm(sumComm(act,'agentShare')),t('k.forecast.s'),'amber')+kpi('k.earned_comm',rm(sumComm(done.filter(x=>x.comm.status!=='Paid'),'agentShare')),'','coral')+kpi('k.paid_comm',rm(sumComm(done.filter(x=>x.comm.status==='Paid'),'agentShare')),'','moss')+kpi('f.split',(u.splitPct||0)+'%',t('at.'+u.agentType)))+
+   sec(t('comm.ledger'),'<button class="btn sm" data-act="pdf-summary">⬇ PDF</button>')+tbl([t('f.property'),t('f.type'),t('f.agent'),t('cm.gross'),t('cm.agent'),t('f.status'),''],list.map(x=>{const c=x.comm;return '<tr><td><a href="#" data-act="tx" data-id="'+x.id+'">'+esc(ptitle(x.propertyId))+'</a></td><td>'+t('tt.'+x.type)+'</td><td>'+esc(nameOf(x.agentId))+'</td><td class="mono">'+rm2(c.gross)+'</td><td class="mono">'+rm2(c.agentShare)+'</td><td>'+(x.status==='Completed'?csBadge(c.status):badge(t('cs.Pending'),'slate'))+'</td><td></td></tr>'}));
+};
+
+/* ======================= OWNER ======================= */
+const myProps=()=>DB.properties.filter(p=>p.ownerId===me().id);
+PAGES.owner.dash=()=>{
+  const u=me(),ps=myProps(),pid=ps.map(p=>p.id);
+  const offers=DB.offers.filter(o=>pid.includes(o.propertyId)),pend=offers.filter(o=>o.status==='Pending Owner');
+  const txs=DB.transactions.filter(x=>x.ownerId===u.id);
+  const sentAgr=DB.agreements.filter(a=>a.ownerId===u.id&&a.status==='Sent');
+  const missing=ps.filter(p=>!['Completed','Withdrawn'].includes(p.status)).reduce((n,p)=>n+docsFor(p).filter(k=>!(p.docs[k]&&p.docs[k].status))&&docsFor(p).filter(k=>!(p.docs[k]&&p.docs[k].status)).length,0);
+  return '<h2 style="margin-bottom:12px">'+t('own.hello',{n:esc(u.name)})+'</h2>'+
+   (sentAgr.length?alertBox('warn','✍ '+t('own.sign_agr',{n:sentAgr.length})+' <a href="#" data-act="prop" data-id="'+sentAgr[0].propertyId+'">'+t('open')+'</a>'):'')+
+   (pend.length?alertBox('info','✎ '+t('own.pending_offers',{n:pend.length})+' <a href="#" data-act="go" data-id="offers">'+t('open')+'</a>'):'')+
+   (missing?alertBox('warn','▣ '+t('own.missing_docs',{n:missing})+' <a href="#" data-act="go" data-id="docs">'+t('open')+'</a>'):'')+
+   grid(3,kpi('k.mylistings',ps.length)+kpi('nav.viewings',DB.viewings.filter(v=>pid.includes(v.propertyId)).length,'','amber')+kpi('nav.offers',offers.length,'','coral'))+
+   txs.filter(x=>x.status==='In Progress').map(x=>card('<h3>'+esc(ptitle(x.propertyId))+'</h3>'+stepper(x)+'<button class="btn sm mt" data-act="tx" data-id="'+x.id+'">'+t('own.track')+'</button>')).join('')+
+   sec(t('nav.props'))+propGrid(ps);
+};
+PAGES.owner.props=()=>sec(t('nav.props'))+propGrid(myProps());
+PAGES.owner.offers=()=>{
+  const pid=myProps().map(p=>p.id);
+  return tbl(offerHeads(),offerRows(DB.offers.filter(o=>pid.includes(o.propertyId)).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)),'owner'));
+};
+PAGES.owner.tx=()=>{
+  const list=DB.transactions.filter(x=>x.ownerId===me().id);
+  return list.map(x=>card('<h3>'+esc(ptitle(x.propertyId))+' · '+t('tt.'+x.type)+'</h3>'+(x.status==='Cancelled'?badge(t('txs.Cancelled'),'slate'):stepper(x))+(x.tenancyEnd?'<p class="small mt">'+t('tenancy.ends')+': <b>'+fmtD(x.tenancyEnd)+'</b></p>':'')+'<button class="btn sm mt" data-act="tx" data-id="'+x.id+'">'+t('own.track')+'</button>')).join('')||'<div class="empty">'+t('empty')+'</div>';
+};
+PAGES.owner.docs=()=>{
+  const ps=myProps().filter(p=>!['Completed','Withdrawn'].includes(p.status));
+  return ps.map(p=>card('<h3>'+esc(p.title)+'</h3><ul class="cl">'+docsFor(p).map(k=>{const d=p.docs[k],s=d?d.status:'Missing';return '<li class="'+(s==='Verified'?'dn':'')+'"><span>'+t('doc.'+k)+'</span><span class="sp"></span>'+badge(tt('ds',s),s==='Verified'?'moss':s==='Uploaded'?'amber':'slate')+(s!=='Verified'?'<label class="btn sm">'+t('doc.upload')+'<input type="file" style="display:none" data-chg="doc" data-pid="'+p.id+'" data-key="'+k+'"></label>':'')+'</li>'}).join('')+'</ul>')).join('')||'<div class="empty">'+t('empty')+'</div>';
+};
+
+/* ======================= LISTING MANAGER ======================= */
+PAGES.listing.dash=()=>{
+  const inbox=DB.leads.filter(l=>l.stage==='With Listing Mgr'),qa=DB.properties.filter(p=>p.status==='Pending Review');
+  const act=DB.properties.filter(p=>p.status==='Active');
+  const noCh=act.filter(p=>!CHANNELS.some(c=>p.channels&&p.channels[c]));
+  const wk=DB.viewings.filter(v=>v.status==='Scheduled'&&daysTo(v.at)<=7);
+  const ags=byRole('agent').map(a=>({l:a.name.split(' ')[0].slice(0,6),v:DB.leads.filter(l=>l.agentId===a.id&&!['Won','Lost'].includes(l.stage)).length}));
+  return grid(4,kpi('k.inbox',inbox.length,'','coral')+kpi('k.qa',qa.length,'','amber')+kpi('k.live',act.length,t('k.live.s',{n:noCh.length}))+kpi('k.vw_week',wk.length,'','moss'))+
+   card('<h3>'+t('k.agent_load')+'</h3>'+svgBars(ags))+sec(t('nav.inbox'))+tbl(leadHeads(),leadRows(inbox.slice(0,5)));
+};
+PAGES.listing.inbox=()=>{
+  const list=DB.leads.filter(l=>l.stage==='With Listing Mgr');
+  return (list.length?'':'<div class="empty">'+t('empty')+'</div>')+list.map(l=>{
+    const m=matchProps(l);
+    return '<div class="leadcard"><div class="row"><b>'+esc(l.name)+'</b>'+scBadge(l)+'<span class="sp"></span><small class="muted">'+esc(l.source)+'</small></div><div class="small mt">'+(l.intent?t('int.'+l.intent):'')+' · '+(l.budgetMax?rm(l.budgetMin)+' – '+rm(l.budgetMax):'—')+' · '+esc(l.area||'—')+' · '+(l.timeline?tt('tm',l.timeline):'')+'</div>'+
+    '<div class="small mt"><b>'+t('lead.matches')+':</b> '+(m.map(x=>'<span class="badge b-teal" data-act="prop" data-id="'+x.p.id+'" style="cursor:pointer">'+esc(x.p.title)+'</span>').join(' ')||'<span class="muted">'+t('lead.nomatch')+'</span>')+'</div>'+
+    '<div class="row mt">'+sel('as_'+l.id,byRole('agent').map(a=>[a.id,a.name+' ('+DB.leads.filter(x=>x.agentId===a.id&&!['Won','Lost'].includes(x.stage)).length+')']),m.length?m[0].p.agentId:'')+'<button class="btn pri sm" data-act="assign-lead" data-id="'+l.id+'" data-m="'+m.map(x=>x.p.id).join(',')+'">'+t('lead.assign')+'</button><button class="btn sm" data-act="lead" data-id="'+l.id+'">'+t('open')+'</button></div></div>';
+  }).join('');
+};
+PAGES.listing.qa=()=>{
+  const q=DB.properties.filter(p=>p.status==='Pending Review'),act=DB.properties.filter(p=>p.status==='Active');
+  return sec(t('qa.queue'))+propGrid(q)+sec(t('qa.live'))+tbl([t('f.property'),t('f.agent'),t('f.channels'),''],act.map(p=>'<tr><td><a href="#" data-act="prop" data-id="'+p.id+'">'+esc(p.title)+'</a></td><td>'+esc(nameOf(p.agentId))+'</td><td>'+CHANNELS.map(c=>'<label class="chk" style="display:inline-flex;margin-right:8px"><input type="checkbox" data-chg="chan" data-id="'+p.id+'" data-ch="'+c+'"'+(p.channels&&p.channels[c]?' checked':'')+'>'+t('ch.'+c)+'</label>').join('')+'</td><td></td></tr>'));
+};
+PAGES.listing.viewings=()=>sec(t('nav.viewings'),'<button class="btn pri" data-act="new-viewing">+ '+t('viewing.new')+'</button>')+tbl(viewingHeads(),viewingRows(DB.viewings.slice(),true));
+
+/* ======================= LEADS MANAGER ======================= */
+PAGES.leads.dash=()=>{
+  const L0=DB.leads,spend=DB.campaigns.reduce((s,c)=>s+c.spend,0),won=L0.filter(l=>l.stage==='Won').length;
+  const fresh=L0.filter(l=>l.stage==='New'),hot=L0.filter(l=>leadScore(l)==='hot'&&['New','Contacted','Qualified'].includes(l.stage));
+  const funnel=['New','Contacted','Qualified','With Listing Mgr','With Agent','Offer','Won'].map(s=>({l:tt('ls',s).slice(0,5),v:L0.filter(l=>LSTAGES.indexOf(l.stage)>=LSTAGES.indexOf(s)&&l.stage!=='Lost').length}));
+  return grid(4,kpi('k.total_leads',L0.length)+kpi('k.new_leads',fresh.length,'','coral')+kpi('k.cpl',rm(L0.length?spend/L0.length:0),t('k.cpl.s'),'amber')+kpi('k.won',won,t('k.conv.s'),'moss'))+
+   grid(2,card('<h3>'+t('k.funnel')+'</h3>'+svgBars(funnel))+card('<h3>'+t('k.hot')+'</h3>'+(hot.map(l=>'<div class="note" style="cursor:pointer" data-act="lead" data-id="'+l.id+'"><b>'+esc(l.name)+'</b> · '+esc(l.source)+'<small>'+(l.budgetMax?rm(l.budgetMax):'')+' · '+esc(l.area||'')+'</small></div>').join('')||'<div class="hint">'+t('empty')+'</div>')));
+};
+PAGES.leads.leads=()=>{
+  const list=leadFilter(DB.leads,'ml');
+  return sec(t('nav.leads'),'<button class="btn pri" data-act="lead-new">+ '+t('lead.new')+'</button>')+leadBar('ml')+tbl(leadHeads(),leadRows(list));
+};
+PAGES.leads.campaigns=()=>{
+  const rows=DB.campaigns.map(c=>{const ls=DB.leads.filter(l=>l.campaignId===c.id),w=ls.filter(l=>l.stage==='Won').length;return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.platform)+'</td><td class="mono">'+rm(c.spend)+'</td><td>'+ls.length+'</td><td class="mono">'+(ls.length?rm(c.spend/ls.length):'—')+'</td><td>'+w+'</td><td class="mono">'+(w?rm(c.spend/w):'—')+'</td></tr>'});
+  return sec(t('nav.campaigns'),'<button class="btn pri" data-act="camp-new">+ '+t('camp.new')+'</button>')+tbl([t('f.name'),t('f.platform'),t('camp.spend'),t('nav.leads'),t('k.cpl'),t('k.won'),t('camp.cpa')],rows);
+};
+function openCampForm(){
+  openModal(mHead(t('camp.new'))+'<div class="f3">'+fld(t('f.name'),inp('cp_name'))+fld(t('f.platform'),sel('cp_plat',SOURCES.slice(0,5).map(s=>[s,s]),'Facebook'))+fld(t('camp.spend'),inp('cp_spend','','number'))+'</div><div class="mf"><button class="btn" data-act="close">'+t('cancel')+'</button><button class="btn pri" data-act="save-camp">'+t('save')+'</button></div>');
+}
+
+/* ===================== actions, PDF, init ===================== */
+function pdfDoc(title){
+  const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast(t('err.pdf'));return null}
+  const d=new J({unit:'mm',format:'a4'});
+  d.setFillColor(16,48,47);d.rect(0,0,210,22,'F');d.setTextColor(255);d.setFontSize(15);d.text(DB.company.name,14,10);d.setFontSize(9);d.text(title+'  |  '+new Date().toLocaleDateString('en-GB'),14,17);
+  d.setTextColor(30);return d;
+}
+function exportCommPdf(id){
+  const tx=TX(id),c=tx.comm,p=P(tx.propertyId),d=pdfDoc('Commission Statement');if(!d)return;
+  const rows=[['Property',p.title],['Type',tx.type==='sale'?'Sale':'Rental'],['Party',tx.party],['Agent',nameOf(tx.agentId)],['Price',rm(tx.price)],['Rate',tx.type==='sale'?tx.rateUsed+'%':tx.rateUsed+' month(s)'],['Gross commission',rm2(c.gross)]];
+  if(c.coPct)rows.push(['Co-broke ('+c.coPct+'% - '+(tx.coBroke.agency||'')+')','- '+rm2(c.coAmt)]);
+  rows.push(['Net commission',rm2(c.net)],['Agent share ('+c.splitPct+'%)',rm2(c.agentShare)],['Company share',rm2(c.companyShare)],['SST ('+DB.company.sstPct+'%)',rm2(c.sst)],['Invoice total',rm2(c.invoice)],['Status',c.status]);
+  let y=34;d.setFontSize(11);rows.forEach(r=>{d.text(String(r[0]),14,y);d.text(String(r[1]),110,y);y+=8});
+  d.setFontSize(8);d.setTextColor(120);d.text('Estimate for internal use. Verify SST and fee scale before invoicing.',14,y+8);
+  d.save('commission-'+id+'.pdf');
+}
+function exportSummaryPdf(){
+  const u=me(),list=DB.transactions.filter(x=>x.status==='Completed'&&(u.role==='admin'||x.agentId===u.id)),d=pdfDoc('Commission Summary');if(!d)return;
+  let y=32;d.setFontSize(9);d.text('Property',14,y);d.text('Agent',80,y);d.text('Gross',115,y);d.text(u.role==='admin'?'Company':'Agent',145,y);d.text('Status',175,y);y+=6;
+  let g=0,s=0;
+  list.forEach(x=>{if(y>280){d.addPage();y=20}const v=u.role==='admin'?x.comm.companyShare:x.comm.agentShare;g+=x.comm.gross;s+=v;d.text(P(x.propertyId).title.slice(0,34),14,y);d.text(nameOf(x.agentId).slice(0,18),80,y);d.text(rm2(x.comm.gross),115,y);d.text(rm2(v),145,y);d.text(x.comm.status,175,y);y+=6});
+  d.setFontSize(10);d.text('Total gross '+rm2(g)+'   Share '+rm2(s),14,y+6);d.save('commission-summary.pdf');
+}
+
+const dwRef=id=>{const e=$(id);return e?e.value:''};
+const ACT={
+  lang:id=>{DB.session.lang=id;save();render()},
+  login:id=>{DB.session.userId=id;DB.session.page='dash';save();render()},
+  reset:()=>{if(confirm(t('login.reset')+'?')){localStorage.removeItem(KEY);DB=seed();save();render()}},
+  go:id=>{DB.session.page=id;save();render();const s=$('sb');if(s)s.classList.remove('open');window.scrollTo(0,0)},
+  logout:()=>{DB.session.userId=null;save();render()},
+  burger:()=>{const s=$('sb');if(s)s.classList.toggle('open')},
+  notifs:()=>openNotifs(),
+  close:()=>closeModal(),
+  prop:id=>openProp(id),
+  onboard:()=>openOnboard(),'onboard-for':id=>openOnboard(id),
+  'save-onboard':()=>saveOnboard(),
+  'edit-prop':id=>openPropEdit(id),'save-prop':id=>savePropEdit(id),
+  'submit-prop':id=>{const p=P(id);p.status='Pending Review';p.qaNote='';notifyRole('listing','n.listing_submitted',{prop:p.title});save();closeModal();render();toast(t('ok.submitted'))},
+  withdraw:id=>{P(id).status='Withdrawn';save();closeModal();render()},
+  review:id=>openReview(id),
+  'approve-prop':id=>{const p=P(id);p.status='Active';CHANNELS.forEach(c=>p.channels[c]=$('rc_'+c).checked);notify(p.agentId,'n.listing_live',{prop:p.title});notify(p.ownerId,'n.listing_live',{prop:p.title});save();closeModal();render();toast(t('ok.saved'))},
+  'return-prop':id=>{const p=P(id);p.status='Draft';p.qaNote=val('rv_note')||t('qa.fail');notify(p.agentId,'n.listing_returned',{prop:p.title});save();closeModal();render()},
+  'new-agr':id=>openAgreement(id),'save-agr':id=>saveAgreement(id),
+  'send-agr':id=>{const a=DB.agreements.find(x=>x.id===id);a.status='Sent';notify(a.ownerId,'n.agr_sent',{prop:ptitle(a.propertyId)});save();closeModal();render();openProp(a.propertyId)},
+  'sign-agr':id=>{const a=DB.agreements.find(x=>x.id===id);a.status='Signed';a.signedAt=nowISO();notify(a.agentId,'n.agr_signed',{prop:ptitle(a.propertyId)});save();closeModal();render();openProp(a.propertyId)},
+  'verify-doc':(id,e)=>{const p=P(id),k=e.dataset.key;p.docs[k].status='Verified';save();openProp(id)},
+  'new-offer':(id,e)=>openOfferForm(e.dataset.lead?null:id,e.dataset.lead||null),
+  'save-offer':(id,e)=>saveOffer(e.dataset.lead),
+  'o-accept':id=>{decideOffer(id,'accept');render();toast(t('ok.saved'))},
+  'o-reject':id=>{decideOffer(id,'reject');render()},
+  'o-counter':id=>openCounter(id),
+  'save-counter':id=>{const n=num('ct_amt');if(n<=0)return;decideOffer(id,'counter',n);closeModal();render()},
+  'o-drop':id=>{OF(id).status='Rejected';save();render()},
+  'start-tx':id=>openStartTx(id),'save-starttx':id=>createTx(id),
+  tx:id=>openTx(id),
+  advance:id=>{const was=TX(id).status;if(advanceTx(id)){closeModal();render();openTx(id)}},
+  'cancel-tx':id=>{if(confirm(t('tx.cancel')+'?')){cancelTx(id);closeModal();render()}},
+  cobroke:id=>openCobroke(id),
+  'save-cobroke':id=>{const tx=TX(id);tx.coBroke=$('cb_on').checked?{on:true,agency:val('cb_ag'),agent:val('cb_agent'),pct:Math.min(99,Math.max(1,num('cb_pct')))}:{on:false,agency:'',agent:'',pct:0};refreshComm(tx);save();closeModal();render();openTx(id)},
+  'pdf-comm':id=>exportCommPdf(id),'pdf-summary':()=>exportSummaryPdf(),
+  'comm-next':id=>{nextComm(id);render()},
+  'new-viewing':(id,e)=>openViewingForm(e.dataset.lead?null:(id||null),e.dataset.lead||null),
+  'save-viewing':()=>saveViewing(),
+  'vw-done':id=>openViewingDone(id),
+  'save-vwdone':id=>{const v=DB.viewings.find(x=>x.id===id);v.status='Completed';v.feedback=val('vw_fb');const p=P(v.propertyId);notify(p.ownerId,'n.viewing_done',{prop:p.title});save();closeModal();render()},
+  'vw-cancel':id=>{DB.viewings.find(x=>x.id===id).status='Cancelled';save();render()},
+  lead:id=>openLead(id),
+  'lead-new':()=>openLeadNew(),
+  'save-lead-new':()=>{const d=readLead();if(!d.name)return toast(t('err.owner_name'));const l=Object.assign({id:uid('l'),stage:'New',createdAt:nowISO(),updatedAt:nowISO(),notes:[],matched:[],agentId:null},d);DB.leads.unshift(l);save();closeModal();render()},
+  'save-lead':id=>{const l=L(id);Object.assign(l,readLead(),{stage:val('lq_stage'),updatedAt:nowISO()});save();closeModal();render()},
+  'send-lm':id=>{const l=L(id);Object.assign(l,readLead&&$('lq_name')?readLead():{});l.stage='With Listing Mgr';l.updatedAt=nowISO();notifyRole('listing','n.lead_lm',{name:l.name});save();closeModal();render();toast(t('ok.saved'))},
+  'add-note':id=>{const x=val('ln_text');if(!x)return;const l=L(id);(l.notes=l.notes||[]).push({text:x,by:me().id,at:nowISO()});save();openLead(id)},
+  lost:id=>openLost(id),
+  'save-lost':id=>{const l=L(id);l.stage='Lost';l.lostReason=tt('lr',val('ls_reason'));l.updatedAt=nowISO();save();closeModal();render()},
+  'assign-lead':(id,e)=>{const l=L(id),a=val('as_'+id);l.agentId=a;l.stage='With Agent';l.matched=(e.dataset.m||'').split(',').filter(Boolean);l.updatedAt=nowISO();notify(a,'n.lead_agent',{name:l.name});save();render();toast(t('ok.saved'))},
+  'staff-new':()=>openStaff(),staff:id=>openStaff(id),'save-staff':id=>saveStaff(id),
+  'save-settings':()=>saveSettings(),
+  'camp-new':()=>openCampForm(),
+  'save-camp':()=>{if(!val('cp_name'))return;DB.campaigns.push({id:uid('c'),name:val('cp_name'),platform:val('cp_plat'),spend:num('cp_spend')});save();closeModal();render()}
+};
+const CHG={
+  flt:e=>{const g=e.dataset.g;(UI.f[g]=UI.f[g]||{})[e.dataset.k]=e.value;render()},
+  photos:e=>handlePhotos(e),
+  doc:e=>{const f=e.files[0];if(!f)return;const p=P(e.dataset.pid);p.docs[e.dataset.key]={name:f.name,status:'Uploaded',at:nowISO()};notify(p.agentId,'n.doc_uploaded',{prop:p.title});save();render();if(MODAL)openProp(p.id);toast(t('ok.saved'))},
+  reassign:e=>{const p=P(e.dataset.id);p.agentId=e.value;const a=agrOf(p.id);if(a)a.agentId=e.value;save();render()},
+  chk:e=>{toggleCheck(e.dataset.tx,e.dataset.id);openTx(e.dataset.tx);render()},
+  chan:e=>{const p=P(e.dataset.id);p.channels[e.dataset.ch]=e.checked;save()}
+};
+document.addEventListener('click',ev=>{
+  const el=ev.target.closest('[data-act]');
+  if(!el){if(ev.target.classList&&ev.target.classList.contains('mo'))closeModal();return}
+  if(el.tagName==='A')ev.preventDefault();
+  const fn=ACT[el.dataset.act];if(!fn)return;
+  try{fn(el.dataset.id,el)}catch(e){console.error(e);toast(t('err.render'))}
+});
+document.addEventListener('change',ev=>{const el=ev.target,k=el.dataset&&el.dataset.chg;if(k&&CHG[k])try{CHG[k](el)}catch(e){console.error(e)}});
+document.addEventListener('input',ev=>{const el=ev.target;if(el.dataset&&el.dataset.inp){const g=el.dataset.g;(UI.f[g]=UI.f[g]||{})[el.dataset.k]=el.value;render()}});
+
+DB=load()||seed();
+if(!DB.session)DB.session={userId:null,page:'dash',lang:'en'};
+save();render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
